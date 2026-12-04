@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.3
+// @version      1.4
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -31,13 +31,15 @@
     const UPLOADER_SELECTOR = '.usernameWrap a[href]';
     // Video length on the thumbnail, "12:34" or "1:02:03"
     const DURATION_SELECTOR = '.marker-overlays .duration, .duration';
+    // Column next to the player: .sideColumn, or #hd-rightColVideoPage in the older
+    // layout. Its layout depends on the thumbnail size
+    const RIGHT_COLUMN_SELECTOR = '.sideColumn, #hd-rightColVideoPage';
     // Filtered, but never scaled: the header dropdowns and the column next to the
-    // player, whose layout depends on the thumbnail size. The site moves cards into
-    // that column after loading, so the check is made in CSS and on every resize
-    const NO_SCALE_SELECTOR = '#header, header, #hd-rightColVideoPage';
-    // Lists under the player: with bigger thumbnails they stretch across the window
+    // player. The site adds cards there after loading, so the check is also made in CSS
+    const NO_SCALE_SELECTOR = `#header, header, ${RIGHT_COLUMN_SELECTOR}`;
+    // Lists under the player: with bigger thumbnails they stretch across the window.
+    // The column next to the player sits in the same block and is never stretched
     const STRETCH_SELECTOR = '#hd-leftColVideoPage';
-    const RIGHT_COLUMN_ID = 'hd-rightColVideoPage';
 
     // ==================== Data ====================
 
@@ -498,9 +500,9 @@
             zoom: var(--phc-unscale);
         }
 
-        html.phc-scaling :is(#header, header, #hd-rightColVideoPage) .phc-card,
-        html.phc-scaling :is(#header, header, #hd-rightColVideoPage) .phc-card .thumbnail-info-wrapper,
-        html.phc-scaling :is(#header, header, #hd-rightColVideoPage) .phc-card .phc-ignore-btn {
+        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card,
+        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card .thumbnail-info-wrapper,
+        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card .phc-ignore-btn {
             zoom: 1 !important;
         }
 
@@ -1040,10 +1042,12 @@
         if (!rect.width) return;
 
         let right = document.documentElement.clientWidth - EDGE;
-        const column = document.getElementById(RIGHT_COLUMN_ID)?.getBoundingClientRect();
-        if (column && column.height && column.bottom > rect.top && column.left > rect.left) {
-            right = Math.min(right, Math.max(rect.right, column.left - EDGE));
-        }
+        document.querySelectorAll(RIGHT_COLUMN_SELECTOR).forEach(el => {
+            const column = el.getBoundingClientRect();
+            if (column.height && column.bottom > rect.top && column.left > rect.left) {
+                right = Math.min(right, Math.max(rect.right, column.left - EDGE));
+            }
+        });
 
         const width = right - EDGE;
         if (width <= rect.width) return;

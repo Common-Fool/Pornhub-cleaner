@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4 — 2026-12-04
+- Fixed: with **Thumbnail size** on, the column of videos next to the player jumped to the left edge of the window, behind the player, and its thumbnails grew. It now stays in place at its own size.
+
 ## 1.3 — 2026-12-04
 - With **Thumbnail size** on, the lists under the player stretch across the whole window, stopping at the column next to the player if it reaches down beside them.
 - Cards are sized so that each row fills the list width, without empty space at the sides.
