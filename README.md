@@ -2,10 +2,10 @@
 
 📢 Updates and new projects: [Telegram channel](https://t.me/common_fool)
 
-A userscript that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore and every video from channels you've blocked, and keeps its own watch history. You control all of it from a small panel in the corner of the page.
+A userscript that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore, every video from channels you've blocked and videos that are too short or too long, keeps its own watch history and can make thumbnails bigger. You control all of it from a small panel in the corner of the page.
 
 <p align="center">
-  <img src="screenshots/panel.png" alt="Pornhub Cleaner control panel" width="152">
+  <img src="screenshots/panel.png" alt="Pornhub Cleaner control panel" width="180">
 </p>
 
 ## Installation
@@ -32,8 +32,23 @@ Each filter has a checkbox and a live count of how many videos it is hiding on t
 | **Ignored** | Videos you added to your ignore list | On |
 | **Channels** | All videos from channels, models and users you blocked | On |
 | **Watched** | Videos the site labels "Watched", and videos in the script's own history | On |
+| **Shorter than** | Videos shorter than the number of minutes you set | Off |
+| **Longer than** | Videos longer than the number of minutes you set | Off |
 
 The **All** master checkbox turns every filter on or off at once. It shows a partial state when only some filters are on, and its counter shows the total number of hidden videos.
+
+### Video length
+
+- Turn on **Shorter than** or **Longer than** and a box for the number of minutes appears next to it.
+- While the box is empty, a row of presets sits under it: 2, 5, 10 and 30 minutes for **Shorter than**, 10, 30 and 60 minutes for **Longer than**. Click one to fill the box, or type any whole number of minutes yourself.
+- With an empty box the filter hides nothing. The numbers are remembered when you turn a filter off.
+
+### Thumbnail size
+
+- Turn on **Thumbnail size** and a slider appears under it. It makes the video cards from their usual size up to three times bigger, in steps of 0.1.
+- Titles and channel names keep their normal text size, and the site's header menus are left as they are.
+- A card never grows wider than the list it sits in, so in a narrow window the largest sizes stop at the width of the list.
+- The thumbnails are the site's own small images, so they get softer the more you enlarge them.
 
 ### Ignoring videos and blocking channels
 

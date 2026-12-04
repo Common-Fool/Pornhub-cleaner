@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.0
-// @description  Hide watched videos, ignored videos and blocked channels from Pornhub listings, and keep your own watch history
+// @version      1.1
+// @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
 // @homepageURL  https://github.com/Common-Fool/Pornhub-cleaner
@@ -29,12 +29,28 @@
     const THUMB_LINK_SELECTOR = 'a.linkVideoThumb, .phimage a[href*="viewkey="]';
     // Channel, model, pornstar or user who uploaded the video
     const UPLOADER_SELECTOR = '.usernameWrap a[href]';
+    // Video length on the thumbnail, "12:34" or "1:02:03"
+    const DURATION_SELECTOR = '.marker-overlays .duration, .duration';
+    // Video dropdowns in the site header: filtered, but never scaled
+    const HEADER_MENU_SELECTOR = '#header, header';
 
     // ==================== Data ====================
+
+    // Thumbnail size: from the site's own size up to three times bigger
+    const SCALE_MIN = 1, SCALE_MAX = 3, SCALE_STEP = 0.1;
 
     let hideIgnored = GM_getValue('hideIgnored', true);
     let hideBlockedChannels = GM_getValue('hideBlockedChannels', true);
     let hideWatched = GM_getValue('hideWatched', true);
+    let hideShort = GM_getValue('hideShort', false);
+    let hideLong = GM_getValue('hideLong', false);
+    // Minutes typed into the length boxes; null while a box is empty
+    const durationMinutes = {
+        shortMinutes: validMinutes(GM_getValue('shortMinutes', null)),
+        longMinutes:  validMinutes(GM_getValue('longMinutes', null)),
+    };
+    let scaleThumbs = GM_getValue('scaleThumbs', false);
+    let thumbScale = validScale(GM_getValue('thumbScale', 1.5));
     let ignoredVideos = GM_getValue('ignoredVideos', []);
     let blockedChannels = GM_getValue('blockedChannels', []);
     let watchedVideos = GM_getValue('watchedVideos', []);
@@ -68,12 +84,19 @@
         hideIgnored:         v => { hideIgnored = v; },
         hideBlockedChannels: v => { hideBlockedChannels = v; },
         hideWatched:         v => { hideWatched = v; },
+        hideShort:           v => { hideShort = v; },
+        hideLong:            v => { hideLong = v; },
     };
 
+    // `reason` links a toggle to the filter that hides a card (see filterVideos)
     const toggleDefs = [
-        { id: 'phc-ignored-toggle',          countId: 'phc-cnt-ignored',  key: 'hideIgnored',         label: 'Ignored',  get: () => hideIgnored },
-        { id: 'phc-blocked-channels-toggle', countId: 'phc-cnt-channels', key: 'hideBlockedChannels', label: 'Channels', get: () => hideBlockedChannels },
-        { id: 'phc-watched-toggle',          countId: 'phc-cnt-watched',  key: 'hideWatched',         label: 'Watched',  get: () => hideWatched },
+        { id: 'phc-ignored-toggle',          countId: 'phc-cnt-ignored',  key: 'hideIgnored',         reason: 'ignored', label: 'Ignored',  get: () => hideIgnored },
+        { id: 'phc-blocked-channels-toggle', countId: 'phc-cnt-channels', key: 'hideBlockedChannels', reason: 'channel', label: 'Channels', get: () => hideBlockedChannels },
+        { id: 'phc-watched-toggle',          countId: 'phc-cnt-watched',  key: 'hideWatched',         reason: 'watched', label: 'Watched',  get: () => hideWatched },
+        { id: 'phc-short-toggle',            countId: 'phc-cnt-short',    key: 'hideShort',           reason: 'short',   label: 'Shorter than', get: () => hideShort,
+          duration: { valueKey: 'shortMinutes', inputId: 'phc-short-minutes', presetsId: 'phc-short-presets', presets: [2, 5, 10, 30] } },
+        { id: 'phc-long-toggle',             countId: 'phc-cnt-long',     key: 'hideLong',            reason: 'long',    label: 'Longer than',  get: () => hideLong,
+          duration: { valueKey: 'longMinutes', inputId: 'phc-long-minutes', presetsId: 'phc-long-presets', presets: [10, 30, 60] } },
     ];
 
     for (const [key, setter] of Object.entries(toggleKeys)) {
@@ -94,6 +117,20 @@
         });
     }
 
+    for (const key of Object.keys(durationMinutes)) {
+        GM_addValueChangeListener(key, (name, oldVal, newVal, remote) => {
+            if (remote) { durationMinutes[key] = validMinutes(newVal); syncTogglesUI(); filterVideos(); }
+        });
+    }
+
+    GM_addValueChangeListener('scaleThumbs', (name, oldVal, newVal, remote) => {
+        if (remote) { scaleThumbs = newVal; syncScaleUI(); applyThumbScale(); }
+    });
+
+    GM_addValueChangeListener('thumbScale', (name, oldVal, newVal, remote) => {
+        if (remote) { thumbScale = validScale(newVal); syncScaleUI(); applyThumbScale(); }
+    });
+
     // Dismissing the donate banner in one tab hides it in the others
     GM_addValueChangeListener('donateLastShown', (name, oldVal, newVal, remote) => {
         if (remote) { donateLastShown = newVal; hideDonateBanner(); }
@@ -113,6 +150,23 @@
     const DONATE_QR_PATH = 'M0 0h7v1H0zM8 0h4v1H8zM15 0h2v1H15zM19 0h2v1H19zM22 0h7v1H22zM0 1h1v1H0zM6 1h1v1H6zM8 1h6v1H8zM16 1h3v1H16zM20 1h1v1H20zM22 1h1v1H22zM28 1h1v1H28zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM10 2h1v1H10zM12 2h1v1H12zM14 2h1v1H14zM16 2h1v1H16zM18 2h1v1H18zM20 2h1v1H20zM22 2h1v1H22zM24 2h3v1H24zM28 2h1v1H28zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h4v1H8zM17 3h1v1H17zM19 3h1v1H19zM22 3h1v1H22zM24 3h3v1H24zM28 3h1v1H28zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM14 4h1v1H14zM17 4h1v1H17zM19 4h2v1H19zM22 4h1v1H22zM24 4h3v1H24zM28 4h1v1H28zM0 5h1v1H0zM6 5h1v1H6zM9 5h4v1H9zM14 5h1v1H14zM16 5h1v1H16zM19 5h2v1H19zM22 5h1v1H22zM28 5h1v1H28zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22 6h7v1H22zM8 7h2v1H8zM11 7h5v1H11zM17 7h4v1H17zM0 8h1v1H0zM2 8h2v1H2zM5 8h3v1H5zM9 8h2v1H9zM13 8h1v1H13zM17 8h1v1H17zM22 8h1v1H22zM25 8h1v1H25zM27 8h2v1H27zM2 9h1v1H2zM4 9h2v1H4zM10 9h1v1H10zM12 9h1v1H12zM17 9h6v1H17zM24 9h1v1H24zM28 9h1v1H28zM0 10h1v1H0zM3 10h2v1H3zM6 10h1v1H6zM9 10h2v1H9zM12 10h1v1H12zM14 10h1v1H14zM18 10h1v1H18zM20 10h4v1H20zM26 10h2v1H26zM0 11h1v1H0zM3 11h1v1H3zM8 11h2v1H8zM11 11h1v1H11zM13 11h1v1H13zM16 11h1v1H16zM18 11h1v1H18zM20 11h1v1H20zM23 11h1v1H23zM28 11h1v1H28zM1 12h6v1H1zM10 12h2v1H10zM15 12h1v1H15zM17 12h1v1H17zM19 12h1v1H19zM25 12h2v1H25zM0 13h1v1H0zM5 13h1v1H5zM8 13h8v1H8zM19 13h1v1H19zM22 13h1v1H22zM26 13h3v1H26zM0 14h1v1H0zM2 14h1v1H2zM5 14h3v1H5zM9 14h1v1H9zM11 14h1v1H11zM14 14h1v1H14zM16 14h2v1H16zM19 14h3v1H19zM24 14h1v1H24zM26 14h3v1H26zM1 15h3v1H1zM5 15h1v1H5zM8 15h1v1H8zM11 15h1v1H11zM13 15h1v1H13zM16 15h1v1H16zM18 15h1v1H18zM23 15h1v1H23zM27 15h1v1H27zM2 16h3v1H2zM6 16h2v1H6zM10 16h1v1H10zM15 16h1v1H15zM18 16h1v1H18zM20 16h2v1H20zM23 16h3v1H23zM27 16h1v1H27zM1 17h1v1H1zM4 17h2v1H4zM7 17h2v1H7zM11 17h3v1H11zM15 17h1v1H15zM20 17h1v1H20zM23 17h1v1H23zM25 17h3v1H25zM0 18h1v1H0zM2 18h2v1H2zM5 18h2v1H5zM9 18h1v1H9zM11 18h1v1H11zM15 18h1v1H15zM18 18h1v1H18zM22 18h3v1H22zM26 18h1v1H26zM4 19h2v1H4zM9 19h1v1H9zM11 19h1v1H11zM16 19h7v1H16zM26 19h1v1H26zM1 20h3v1H1zM5 20h2v1H5zM9 20h5v1H9zM17 20h10v1H17zM8 21h3v1H8zM12 21h3v1H12zM20 21h1v1H20zM24 21h5v1H24zM0 22h7v1H0zM8 22h2v1H8zM11 22h3v1H11zM16 22h1v1H16zM19 22h2v1H19zM22 22h1v1H22zM24 22h2v1H24zM27 22h1v1H27zM0 23h1v1H0zM6 23h1v1H6zM8 23h4v1H8zM20 23h1v1H20zM24 23h2v1H24zM27 23h2v1H27zM0 24h1v1H0zM2 24h3v1H2zM6 24h1v1H6zM9 24h1v1H9zM14 24h1v1H14zM17 24h2v1H17zM20 24h5v1H20zM26 24h2v1H26zM0 25h1v1H0zM2 25h3v1H2zM6 25h1v1H6zM8 25h1v1H8zM11 25h1v1H11zM13 25h4v1H13zM19 25h1v1H19zM21 25h1v1H21zM23 25h3v1H23zM28 25h1v1H28zM0 26h1v1H0zM2 26h3v1H2zM6 26h1v1H6zM8 26h1v1H8zM11 26h1v1H11zM16 26h3v1H16zM20 26h1v1H20zM23 26h1v1H23zM26 26h1v1H26zM28 26h1v1H28zM0 27h1v1H0zM6 27h1v1H6zM9 27h1v1H9zM11 27h1v1H11zM13 27h2v1H13zM16 27h1v1H16zM20 27h1v1H20zM22 27h2v1H22zM25 27h1v1H25zM27 27h1v1H27zM0 28h7v1H0zM8 28h1v1H8zM10 28h2v1H10zM14 28h1v1H14zM16 28h1v1H16zM19 28h2v1H19zM22 28h2v1H22zM25 28h1v1H25zM27 28h1v1H27z';
 
     // ==================== Utilities ====================
+
+    function validMinutes(value) {
+        return Number.isInteger(value) && value > 0 ? value : null;
+    }
+
+    function validScale(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 1.5;
+        return Math.round(Math.min(SCALE_MAX, Math.max(SCALE_MIN, n)) * 10) / 10;
+    }
+
+    // "12:34" → 754, "1:02:03" → 3723; null when there is no length
+    function parseDuration(text) {
+        const value = String(text || '').trim();
+        if (!/^\d+(:\d{1,2}){0,2}$/.test(value)) return null;
+        return value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+    }
 
     function escapeHtml(str) {
         if (!str) return '';
@@ -156,6 +210,7 @@
             uploaderKey: uploaderKey(uploaderLink?.getAttribute('href')),
             uploaderName: uploaderLink?.textContent.trim() || '',
             siteWatched: !!card.querySelector(SITE_WATCHED_SELECTOR),
+            duration: parseDuration(card.querySelector(DURATION_SELECTOR)?.textContent),
         };
     }
 
@@ -170,7 +225,7 @@
             position: fixed;
             bottom: 8px;
             right: 8px;
-            width: 152px;
+            width: 180px;
             max-height: calc(100vh - 16px);
             overflow-y: auto;
             box-sizing: border-box;
@@ -334,6 +389,107 @@
             height: 6px;
             border-radius: 1px;
             background: #ff9000;
+        }
+
+        #phc-duration-block,
+        #phc-view-block {
+            margin-top: 3px;
+            padding-top: 3px;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        #phc-control-panel .phc-minutes {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            color: #7a7a7a;
+        }
+
+        #phc-control-panel .phc-minutes input {
+            width: 30px;
+            height: 16px;
+            margin: 0;
+            padding: 0 2px;
+            border: 1px solid #555;
+            border-radius: 2px;
+            background: #101010;
+            color: #fff;
+            font-family: inherit;
+            font-size: 11px;
+            line-height: 14px;
+            text-align: center;
+            outline: none;
+            box-shadow: none;
+        }
+
+        #phc-control-panel .phc-minutes input:focus {
+            border-color: #ff9000;
+        }
+
+        .phc-presets {
+            display: flex;
+            gap: 4px;
+            padding: 1px 0 3px 18px;
+        }
+
+        #phc-control-panel .phc-preset {
+            flex: 0 0 auto;
+            min-width: 26px;
+            margin: 0;
+            padding: 1px 4px;
+            border: 1px solid #333;
+            border-radius: 3px;
+            background: #252525;
+            color: #bbb;
+            font-family: inherit;
+            font-size: 10px;
+            line-height: 1.3;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        #phc-control-panel .phc-preset:hover {
+            border-color: #ff9000;
+            color: #ff9000;
+        }
+
+        #phc-control-panel .phc-scale-value {
+            flex: 0 0 auto;
+            font-size: 11px;
+            color: #ff9000;
+            text-align: right;
+        }
+
+        .phc-scale-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 0 3px 18px;
+            font-size: 9px;
+            color: #7a7a7a;
+        }
+
+        #phc-control-panel .phc-scale-row input[type="range"] {
+            flex: 1;
+            min-width: 0;
+            height: 14px;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            accent-color: #ff9000;
+            cursor: pointer;
+        }
+
+        /* Bigger thumbnails: the card is zoomed, its text and our button keep their size */
+        html.phc-scaling .phc-scalable {
+            zoom: var(--phc-scale);
+        }
+
+        html.phc-scaling .phc-scalable .thumbnail-info-wrapper,
+        html.phc-scaling .phc-scalable .phc-ignore-btn {
+            zoom: var(--phc-unscale);
         }
 
         #phc-lists-block {
@@ -804,37 +960,101 @@
 
     // ==================== Filtering ====================
 
+    // Length limit in seconds, or null while the filter is off or its box is empty
+    function durationLimit(enabled, key) {
+        return enabled && durationMinutes[key] ? durationMinutes[key] * 60 : null;
+    }
+
     function filterVideos() {
         const current = currentViewkey();
-        let hiddenIgnored = 0, hiddenByChannel = 0, hiddenWatched = 0;
+        const shortLimit = durationLimit(hideShort, 'shortMinutes');
+        const longLimit = durationLimit(hideLong, 'longMinutes');
+        const hidden = { ignored: 0, channel: 0, watched: 0, short: 0, long: 0 };
+        let newScalable = false;
 
         document.querySelectorAll(CARD_SELECTOR).forEach(card => {
             const info = readCard(card);
             // Leave alone cards without a video and the video that is playing right now
             if (!info.key || info.key === current) return;
 
-            card.classList.add('phc-card');
+            if (!card.classList.contains('phc-card')) {
+                card.classList.add('phc-card');
+                if (!card.closest(HEADER_MENU_SELECTOR)) {
+                    card.classList.add('phc-scalable');
+                    newScalable = true;
+                }
+            }
 
             const isIgnored = ignoredKeys.has(info.key);
             const isChannelBlocked = !!info.uploaderKey && blockedKeys.has(info.uploaderKey);
             // Hidden if the site labels it "Watched" or it is in the script's own history
             const isWatched = info.siteWatched || watchedKeys.has(info.key);
+            const isShort = shortLimit !== null && info.duration !== null && info.duration < shortLimit;
+            const isLong = longLimit !== null && info.duration !== null && info.duration > longLimit;
 
             let reason = null;
-            if (isIgnored && hideIgnored)                   reason = 'ignored';
+            if (isIgnored && hideIgnored)                     reason = 'ignored';
             else if (isChannelBlocked && hideBlockedChannels) reason = 'channel';
-            else if (isWatched && hideWatched)              reason = 'watched';
+            else if (isWatched && hideWatched)                reason = 'watched';
+            else if (isShort)                                 reason = 'short';
+            else if (isLong)                                  reason = 'long';
 
             card.classList.toggle('phc-hidden', reason !== null);
-            if (reason === 'ignored') hiddenIgnored++;
-            else if (reason === 'channel') hiddenByChannel++;
-            else if (reason === 'watched') hiddenWatched++;
+            if (reason) hidden[reason]++;
 
             addIgnoreButton(card);
             addBlockChannelButton(info);
         });
 
-        updateStats(hiddenIgnored, hiddenByChannel, hiddenWatched);
+        updateStats(hidden);
+        if (newScalable) applyThumbScale();
+    }
+
+    // ==================== Thumbnail scale ====================
+
+    // Lists whose grid columns were widened for bigger cards
+    const scaledLists = new Set();
+
+    function applyThumbScale() {
+        const on = scaleThumbs && thumbScale > 1;
+        const root = document.documentElement;
+
+        root.classList.toggle('phc-scaling', on);
+        root.style.setProperty('--phc-scale', String(thumbScale));
+        root.style.setProperty('--phc-unscale', String(1 / thumbScale));
+
+        scaledLists.forEach(list => {
+            ['grid-template-columns', '--phc-scale', '--phc-unscale'].forEach(prop => list.style.removeProperty(prop));
+        });
+        scaledLists.clear();
+        if (!on) return;
+
+        // Grids with fixed columns would squeeze a zoomed card: widen the columns
+        // to the same number of times. Other layouts make room on their own
+        const lists = new Set([...document.querySelectorAll('.phc-scalable')].map(card => card.parentElement));
+        lists.forEach(list => {
+            const style = getComputedStyle(list);
+            if (!/grid/.test(style.display)) return;
+
+            const column = parseFloat(style.gridTemplateColumns);
+            if (!column) return;
+
+            // A card never gets wider than its list
+            const room = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const scale = Math.max(1, Math.min(thumbScale, room / column));
+
+            list.style.setProperty('--phc-scale', String(scale));
+            list.style.setProperty('--phc-unscale', String(1 / scale));
+            list.style.setProperty('grid-template-columns', `repeat(auto-fill, ${Math.ceil(column * scale)}px)`, 'important');
+            scaledLists.add(list);
+        });
+    }
+
+    let scaleTimer = null;
+
+    function scheduleThumbScale() {
+        clearTimeout(scaleTimer);
+        scaleTimer = setTimeout(applyThumbScale, 150);
     }
 
     let filterTimer = null;
@@ -844,16 +1064,14 @@
         filterTimer = setTimeout(filterVideos, delay);
     }
 
-    function updateStats(hiddenIgnored, hiddenByChannel, hiddenWatched) {
+    function updateStats(hidden) {
         const counts = {
-            'phc-cnt-total':    hiddenIgnored + hiddenByChannel + hiddenWatched,
-            'phc-cnt-ignored':  hiddenIgnored,
-            'phc-cnt-channels': hiddenByChannel,
-            'phc-cnt-watched':  hiddenWatched,
+            'phc-cnt-total': Object.values(hidden).reduce((a, b) => a + b, 0),
             'phc-link-ignored-count':  ignoredVideos.length,
             'phc-link-channels-count': blockedChannels.length,
             'phc-link-watched-count':  watchedVideos.length,
         };
+        toggleDefs.forEach(t => { counts[t.countId] = hidden[t.reason]; });
 
         for (const [id, value] of Object.entries(counts)) {
             const el = document.getElementById(id);
@@ -1124,8 +1342,48 @@
         toggleDefs.forEach(t => {
             const cb = document.getElementById(t.id);
             if (cb) cb.checked = t.get();
+
+            const input = t.duration && document.getElementById(t.duration.inputId);
+            if (input && document.activeElement !== input) {
+                input.value = durationMinutes[t.duration.valueKey] || '';
+            }
         });
         updateMasterToggle();
+        updateDurationUI();
+    }
+
+    // A length box shows only while its filter is on; presets only while the box is empty
+    function updateDurationUI() {
+        toggleDefs.forEach(t => {
+            if (!t.duration) return;
+            const input = document.getElementById(t.duration.inputId);
+            const presets = document.getElementById(t.duration.presetsId);
+            if (!input || !presets) return;
+
+            const on = t.get();
+            input.parentElement.style.display = on ? '' : 'none';
+            presets.style.display = on && input.value === '' ? '' : 'none';
+        });
+    }
+
+    function setDurationMinutes(def, text) {
+        const value = validMinutes(parseInt(text, 10));
+        durationMinutes[def.duration.valueKey] = value;
+        GM_setValue(def.duration.valueKey, value);
+        updateDurationUI();
+        scheduleFilter(150);
+    }
+
+    function syncScaleUI() {
+        const cb = document.getElementById('phc-scale-toggle');
+        const row = document.getElementById('phc-scale-row');
+        const slider = document.getElementById('phc-scale-slider');
+        const value = document.getElementById('phc-scale-value');
+
+        if (cb) cb.checked = scaleThumbs;
+        if (row) row.style.display = scaleThumbs ? '' : 'none';
+        if (slider) slider.value = thumbScale;
+        if (value) value.textContent = scaleThumbs ? `×${thumbScale.toFixed(1)}` : '';
     }
 
     function updateMasterToggle() {
@@ -1138,13 +1396,25 @@
     }
 
     function createControlPanel() {
-        const togglesHtml = toggleDefs.map(t => `
+        const toggleHtml = t => `
             <div class="phc-toggle">
                 <input type="checkbox" id="${t.id}" ${t.get() ? 'checked' : ''}>
                 <label for="${t.id}">${t.label}</label>
+                ${t.duration ? `
+                    <span class="phc-minutes">
+                        <input type="text" id="${t.duration.inputId}" inputmode="numeric" maxlength="4" autocomplete="off"
+                               value="${durationMinutes[t.duration.valueKey] || ''}">min
+                    </span>` : ''}
                 <span class="phc-count" id="${t.countId}">0</span>
             </div>
-        `).join('');
+            ${t.duration ? `
+                <div class="phc-presets" id="${t.duration.presetsId}">
+                    ${t.duration.presets.map(m => `<button type="button" class="phc-preset" data-minutes="${m}" title="${m} minutes">${m}m</button>`).join('')}
+                </div>` : ''}
+        `;
+
+        const togglesHtml = toggleDefs.filter(t => !t.duration).map(toggleHtml).join('');
+        const durationHtml = toggleDefs.filter(t => t.duration).map(toggleHtml).join('');
 
         const panel = document.createElement('div');
         panel.id = 'phc-control-panel';
@@ -1165,6 +1435,19 @@
                         <span class="phc-count" id="phc-cnt-total">0</span>
                     </div>
                     ${togglesHtml}
+                    <div id="phc-duration-block">${durationHtml}</div>
+                </div>
+                <div id="phc-view-block">
+                    <div class="phc-toggle">
+                        <input type="checkbox" id="phc-scale-toggle">
+                        <label for="phc-scale-toggle">Thumbnail size</label>
+                        <span class="phc-scale-value" id="phc-scale-value"></span>
+                    </div>
+                    <div class="phc-scale-row" id="phc-scale-row">
+                        <span>×1</span>
+                        <input type="range" id="phc-scale-slider" min="${SCALE_MIN}" max="${SCALE_MAX}" step="${SCALE_STEP}">
+                        <span>×3</span>
+                    </div>
                 </div>
                 <div id="phc-lists-block">
                     <button class="phc-list-link" id="phc-show-ignored">Ignored videos<span id="phc-link-ignored-count">${ignoredVideos.length}</span></button>
@@ -1189,9 +1472,46 @@
                 toggleKeys[t.key](e.target.checked);
                 GM_setValue(t.key, e.target.checked);
                 updateMasterToggle();
+                updateDurationUI();
                 filterVideos();
             });
+
+            if (!t.duration) return;
+            const input = document.getElementById(t.duration.inputId);
+
+            // Whole minutes only, without leading zeros
+            input.addEventListener('input', () => {
+                const digits = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+                if (digits !== input.value) input.value = digits;
+                setDurationMinutes(t, digits);
+            });
+
+            // Typing must not reach the site's keyboard shortcuts (the player seeks on digits)
+            ['keydown', 'keyup', 'keypress'].forEach(type => input.addEventListener(type, e => e.stopPropagation()));
+
+            document.getElementById(t.duration.presetsId).addEventListener('click', (e) => {
+                const btn = e.target.closest('.phc-preset');
+                if (!btn) return;
+                input.value = btn.dataset.minutes;
+                setDurationMinutes(t, input.value);
+            });
         });
+
+        document.getElementById('phc-scale-toggle').addEventListener('change', (e) => {
+            scaleThumbs = e.target.checked;
+            GM_setValue('scaleThumbs', scaleThumbs);
+            syncScaleUI();
+            applyThumbScale();
+        });
+
+        const slider = document.getElementById('phc-scale-slider');
+        slider.addEventListener('input', () => {
+            thumbScale = validScale(slider.value);
+            syncScaleUI();
+            applyThumbScale();
+        });
+        // Saved once the slider is let go, not on every step of a drag
+        slider.addEventListener('change', () => GM_setValue('thumbScale', thumbScale));
 
         document.getElementById('phc-master-toggle').addEventListener('change', (e) => {
             const on = e.target.checked;
@@ -1202,6 +1522,7 @@
                 if (cb) cb.checked = on;
             });
             updateMasterToggle();
+            updateDurationUI();
             filterVideos();
         });
 
@@ -1211,6 +1532,8 @@
         document.getElementById('phc-show-donate').addEventListener('click', showDonateBanner);
 
         updateMasterToggle();
+        updateDurationUI();
+        syncScaleUI();
         updatePanelView();
     }
 
@@ -1327,6 +1650,8 @@
         observer.observe(document.body, { childList: true, subtree: true });
 
         window.addEventListener('scroll', () => scheduleFilter(100), { passive: true });
+        // Column widths depend on the window size
+        window.addEventListener('resize', () => { if (scaleThumbs) scheduleThumbScale(); });
     }
 
     // ==================== Data cleanup ====================
