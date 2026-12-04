@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2 — 2026-12-04
+- Bigger thumbnails line up from the left edge of the list instead of drifting to the middle.
+- The column of videos next to the player keeps its size.
+- **Thumbnail size** goes up to ×2 instead of ×3.
+- **All** no longer switches the length filters, and its counter covers Ignored, Channels and Watched.
+
 ## 1.1 — 2026-12-04
 - Length filters: **Shorter than** and **Longer than** with a box for minutes and presets (2, 5, 10, 30 and 10, 30, 60 minutes).
 - **Thumbnail size**: a slider that makes video cards up to three times bigger.

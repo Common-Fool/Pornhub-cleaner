@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.1
+// @version      1.2
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -31,13 +31,14 @@
     const UPLOADER_SELECTOR = '.usernameWrap a[href]';
     // Video length on the thumbnail, "12:34" or "1:02:03"
     const DURATION_SELECTOR = '.marker-overlays .duration, .duration';
-    // Video dropdowns in the site header: filtered, but never scaled
-    const HEADER_MENU_SELECTOR = '#header, header';
+    // Filtered, but never scaled: the header dropdowns and the column next to the
+    // player, whose layout depends on the thumbnail size
+    const NO_SCALE_SELECTOR = '#header, header, #hd-rightColVideoPage';
 
     // ==================== Data ====================
 
-    // Thumbnail size: from the site's own size up to three times bigger
-    const SCALE_MIN = 1, SCALE_MAX = 3, SCALE_STEP = 0.1;
+    // Thumbnail size: from the site's own size up to twice as big
+    const SCALE_MIN = 1, SCALE_MAX = 2, SCALE_STEP = 0.1;
 
     let hideIgnored = GM_getValue('hideIgnored', true);
     let hideBlockedChannels = GM_getValue('hideBlockedChannels', true);
@@ -88,7 +89,8 @@
         hideLong:            v => { hideLong = v; },
     };
 
-    // `reason` links a toggle to the filter that hides a card (see filterVideos)
+    // `reason` links a toggle to the filter that hides a card (see filterVideos).
+    // Toggles with `duration` are the length filters: "All" leaves them alone
     const toggleDefs = [
         { id: 'phc-ignored-toggle',          countId: 'phc-cnt-ignored',  key: 'hideIgnored',         reason: 'ignored', label: 'Ignored',  get: () => hideIgnored },
         { id: 'phc-blocked-channels-toggle', countId: 'phc-cnt-channels', key: 'hideBlockedChannels', reason: 'channel', label: 'Channels', get: () => hideBlockedChannels },
@@ -979,7 +981,7 @@
 
             if (!card.classList.contains('phc-card')) {
                 card.classList.add('phc-card');
-                if (!card.closest(HEADER_MENU_SELECTOR)) {
+                if (!card.closest(NO_SCALE_SELECTOR)) {
                     card.classList.add('phc-scalable');
                     newScalable = true;
                 }
@@ -1024,15 +1026,20 @@
         root.style.setProperty('--phc-unscale', String(1 / thumbScale));
 
         scaledLists.forEach(list => {
-            ['grid-template-columns', '--phc-scale', '--phc-unscale'].forEach(prop => list.style.removeProperty(prop));
+            ['grid-template-columns', 'justify-content', '--phc-scale', '--phc-unscale'].forEach(prop => list.style.removeProperty(prop));
         });
         scaledLists.clear();
         if (!on) return;
 
-        // Grids with fixed columns would squeeze a zoomed card: widen the columns
-        // to the same number of times. Other layouts make room on their own
         const lists = new Set([...document.querySelectorAll('.phc-scalable')].map(card => card.parentElement));
         lists.forEach(list => {
+            // The site centres its lists: with one or two big cards in a row that
+            // leaves a wide gap on the left, so bigger cards start at the left edge
+            list.style.setProperty('justify-content', 'flex-start', 'important');
+            scaledLists.add(list);
+
+            // Grids with fixed columns would squeeze a zoomed card: widen the columns
+            // to the same number of times. Other layouts make room on their own
             const style = getComputedStyle(list);
             if (!/grid/.test(style.display)) return;
 
@@ -1046,7 +1053,6 @@
             list.style.setProperty('--phc-scale', String(scale));
             list.style.setProperty('--phc-unscale', String(1 / scale));
             list.style.setProperty('grid-template-columns', `repeat(auto-fill, ${Math.ceil(column * scale)}px)`, 'important');
-            scaledLists.add(list);
         });
     }
 
@@ -1066,7 +1072,7 @@
 
     function updateStats(hidden) {
         const counts = {
-            'phc-cnt-total': Object.values(hidden).reduce((a, b) => a + b, 0),
+            'phc-cnt-total': masterDefs().reduce((sum, t) => sum + hidden[t.reason], 0),
             'phc-link-ignored-count':  ignoredVideos.length,
             'phc-link-channels-count': blockedChannels.length,
             'phc-link-watched-count':  watchedVideos.length,
@@ -1386,13 +1392,19 @@
         if (value) value.textContent = scaleThumbs ? `×${thumbScale.toFixed(1)}` : '';
     }
 
+    // The toggles that "All" switches: everything except the length filters
+    function masterDefs() {
+        return toggleDefs.filter(t => !t.duration);
+    }
+
     function updateMasterToggle() {
         const master = document.getElementById('phc-master-toggle');
         if (!master) return;
 
-        const on = toggleDefs.filter(t => t.get()).length;
-        master.checked = on === toggleDefs.length;
-        master.indeterminate = on > 0 && on < toggleDefs.length;
+        const defs = masterDefs();
+        const on = defs.filter(t => t.get()).length;
+        master.checked = on === defs.length;
+        master.indeterminate = on > 0 && on < defs.length;
     }
 
     function createControlPanel() {
@@ -1444,9 +1456,9 @@
                         <span class="phc-scale-value" id="phc-scale-value"></span>
                     </div>
                     <div class="phc-scale-row" id="phc-scale-row">
-                        <span>×1</span>
+                        <span>×${SCALE_MIN}</span>
                         <input type="range" id="phc-scale-slider" min="${SCALE_MIN}" max="${SCALE_MAX}" step="${SCALE_STEP}">
-                        <span>×3</span>
+                        <span>×${SCALE_MAX}</span>
                     </div>
                 </div>
                 <div id="phc-lists-block">
@@ -1515,7 +1527,7 @@
 
         document.getElementById('phc-master-toggle').addEventListener('change', (e) => {
             const on = e.target.checked;
-            toggleDefs.forEach(t => {
+            masterDefs().forEach(t => {
                 toggleKeys[t.key](on);
                 GM_setValue(t.key, on);
                 const cb = document.getElementById(t.id);

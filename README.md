@@ -35,18 +35,20 @@ Each filter has a checkbox and a live count of how many videos it is hiding on t
 | **Shorter than** | Videos shorter than the number of minutes you set | Off |
 | **Longer than** | Videos longer than the number of minutes you set | Off |
 
-The **All** master checkbox turns every filter on or off at once. It shows a partial state when only some filters are on, and its counter shows the total number of hidden videos.
+The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on or off at once; the length filters below it are left as they are. It shows a partial state when only some of those three are on, and its counter shows how many videos they hide together.
 
 ### Video length
 
 - Turn on **Shorter than** or **Longer than** and a box for the number of minutes appears next to it.
 - While the box is empty, a row of presets sits under it: 2, 5, 10 and 30 minutes for **Shorter than**, 10, 30 and 60 minutes for **Longer than**. Click one to fill the box, or type any whole number of minutes yourself.
 - With an empty box the filter hides nothing. The numbers are remembered when you turn a filter off.
+- The **All** checkbox doesn't switch the length filters.
 
 ### Thumbnail size
 
-- Turn on **Thumbnail size** and a slider appears under it. It makes the video cards from their usual size up to three times bigger, in steps of 0.1.
-- Titles and channel names keep their normal text size, and the site's header menus are left as they are.
+- Turn on **Thumbnail size** and a slider appears under it. It makes the video cards from their usual size up to twice as big, in steps of 0.1.
+- Bigger cards line up from the left edge of the list. Titles and channel names keep their normal text size.
+- The column of videos next to the player and the site's header menus keep their size: their layout depends on it.
 - A card never grows wider than the list it sits in, so in a narrow window the largest sizes stop at the width of the list.
 - The thumbnails are the site's own small images, so they get softer the more you enlarge them.
 
