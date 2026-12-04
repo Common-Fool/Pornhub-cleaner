@@ -46,11 +46,18 @@
     // Thumbnail size: from the site's own size up to twice as big
     const SCALE_MIN = 1, SCALE_MAX = 2, SCALE_STEP = 0.1;
 
+    // Title words offered under the word box until they are added
+    const WORD_SUGGESTIONS = ['compilation*', 'fart*', 'bts', 'behind the scenes', 'backstage', 'trans', 'gay'];
+    const WORD_MAX_LENGTH = 60;
+
     let hideIgnored = GM_getValue('hideIgnored', true);
     let hideBlockedChannels = GM_getValue('hideBlockedChannels', true);
     let hideWatched = GM_getValue('hideWatched', true);
     let hideShort = GM_getValue('hideShort', false);
     let hideLong = GM_getValue('hideLong', false);
+    let hideWords = GM_getValue('hideWords', false);
+    // Words and phrases that hide a video when its title has them (see wordPattern)
+    let titleWords = cleanWords(GM_getValue('titleWords', []));
     // Minutes typed into the length boxes; null while a box is empty
     const durationMinutes = {
         shortMinutes: validMinutes(GM_getValue('shortMinutes', null)),
@@ -85,6 +92,15 @@
 
     rebuildLookups();
 
+    // One regular expression per title word
+    let wordMatchers = [];
+
+    function rebuildWordMatchers() {
+        wordMatchers = titleWords.map(wordPattern).filter(Boolean);
+    }
+
+    rebuildWordMatchers();
+
     // ==================== Cross-tab sync ====================
 
     const toggleKeys = {
@@ -93,10 +109,12 @@
         hideWatched:         v => { hideWatched = v; },
         hideShort:           v => { hideShort = v; },
         hideLong:            v => { hideLong = v; },
+        hideWords:           v => { hideWords = v; },
     };
 
     // `reason` links a toggle to the filter that hides a card (see filterVideos).
-    // Toggles with `duration` are the length filters: "All" leaves them alone
+    // Toggles with `duration` are the length filters and the one with `words` is the
+    // title word filter: they have settings of their own, and "All" leaves them alone
     const toggleDefs = [
         { id: 'phc-ignored-toggle',          countId: 'phc-cnt-ignored',  key: 'hideIgnored',         reason: 'ignored', label: 'Ignored',  get: () => hideIgnored },
         { id: 'phc-blocked-channels-toggle', countId: 'phc-cnt-channels', key: 'hideBlockedChannels', reason: 'channel', label: 'Channels', get: () => hideBlockedChannels },
@@ -105,6 +123,8 @@
           duration: { valueKey: 'shortMinutes', inputId: 'phc-short-minutes', presetsId: 'phc-short-presets', presets: [2, 5, 10, 30] } },
         { id: 'phc-long-toggle',             countId: 'phc-cnt-long',     key: 'hideLong',            reason: 'long',    label: 'Longer than',  get: () => hideLong,
           duration: { valueKey: 'longMinutes', inputId: 'phc-long-minutes', presetsId: 'phc-long-presets', presets: [10, 30, 60] } },
+        { id: 'phc-words-toggle',            countId: 'phc-cnt-words',    key: 'hideWords',           reason: 'words',   label: 'Words in title', get: () => hideWords,
+          words: true },
     ];
 
     for (const [key, setter] of Object.entries(toggleKeys)) {
@@ -130,6 +150,10 @@
             if (remote) { durationMinutes[key] = validMinutes(newVal); syncTogglesUI(); filterVideos(); }
         });
     }
+
+    GM_addValueChangeListener('titleWords', (name, oldVal, newVal, remote) => {
+        if (remote) { titleWords = cleanWords(newVal); rebuildWordMatchers(); renderWords(); filterVideos(); }
+    });
 
     GM_addValueChangeListener('scaleThumbs', (name, oldVal, newVal, remote) => {
         if (remote) { scaleThumbs = newVal; syncScaleUI(); applyThumbScale(); }
@@ -176,6 +200,44 @@
         return value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
     }
 
+    // A title word as stored: lower case, single spaces, no spaces around asterisks.
+    // null when there is nothing to look for
+    function normalizeWord(text) {
+        const word = String(text || '').toLowerCase()
+            .replace(/\s+/g, ' ')
+            .replace(/\*+/g, '*')
+            .replace(/ ?\* ?/g, '*')
+            .trim()
+            .slice(0, WORD_MAX_LENGTH);
+        return /[\p{L}\p{N}]/u.test(word) ? word : null;
+    }
+
+    function cleanWords(list) {
+        if (!Array.isArray(list)) return [];
+        return [...new Set(list.map(normalizeWord).filter(Boolean))];
+    }
+
+    function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // "gay" matches the whole word only, "fart*" also matches "farting" and "*cam*"
+    // matches "cam" anywhere in a word. Case doesn't matter. The spaces of a phrase
+    // match any spaces, hyphens or underscores between its words
+    function wordPattern(word) {
+        const letter = '[\\p{L}\\p{N}]';
+        const body = word.split('*')
+            .map(part => part.split(' ').map(escapeRegExp).join('[\\s\\-_]+'))
+            .join(`${letter}*`);
+        const start = word.startsWith('*') ? '' : `(?<!${letter})`;
+        const end = word.endsWith('*') ? '' : `(?!${letter})`;
+        try {
+            return new RegExp(start + body + end, 'iu');
+        } catch (e) {
+            return null;
+        }
+    }
+
     function escapeHtml(str) {
         if (!str) return '';
         const div = document.createElement('div');
@@ -214,6 +276,8 @@
         return {
             key: card.getAttribute('data-video-vkey') || extractViewkey(link?.getAttribute('href')),
             title: (titleLink?.textContent || link?.getAttribute('title') || '').trim() || 'Untitled',
+            // The title attribute holds the whole title, the text may be cut short
+            fullTitle: (titleLink?.getAttribute('title') || titleLink?.textContent || link?.getAttribute('title') || '').trim(),
             uploaderLink,
             uploaderKey: uploaderKey(uploaderLink?.getAttribute('href')),
             uploaderName: uploaderLink?.textContent.trim() || '',
@@ -400,6 +464,7 @@
         }
 
         #phc-duration-block,
+        #phc-words-block,
         #phc-view-block {
             margin-top: 3px;
             padding-top: 3px;
@@ -459,6 +524,132 @@
         }
 
         #phc-control-panel .phc-preset:hover {
+            border-color: #ff9000;
+            color: #ff9000;
+        }
+
+        /* Title words: tags in a box with the text field after them */
+        .phc-words-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3px;
+            max-height: 118px;
+            overflow-y: auto;
+            margin: 2px 0 3px 18px;
+            padding: 3px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background: #101010;
+            cursor: text;
+        }
+
+        .phc-words-box:focus-within {
+            border-color: #ff9000;
+        }
+
+        #phc-control-panel .phc-word {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            max-width: 100%;
+            padding: 1px 1px 1px 5px;
+            border: 1px solid #3a3a3a;
+            border-radius: 3px;
+            background: #252525;
+            color: #ddd;
+            font-size: 10px;
+            line-height: 13px;
+            cursor: default;
+        }
+
+        #phc-control-panel .phc-word:hover {
+            border-color: #ff9000;
+        }
+
+        #phc-control-panel .phc-word-text {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #phc-control-panel .phc-word-x {
+            flex: 0 0 auto;
+            width: 12px;
+            height: 12px;
+            margin: 0;
+            padding: 0;
+            border: none;
+            border-radius: 2px;
+            background: none;
+            color: #ff9000;
+            font-family: inherit;
+            font-size: 12px;
+            line-height: 12px;
+            text-align: center;
+            cursor: pointer;
+            visibility: hidden;
+        }
+
+        #phc-control-panel .phc-word:hover .phc-word-x {
+            visibility: visible;
+        }
+
+        #phc-control-panel .phc-word-x:hover {
+            background: #ff9000;
+            color: #101010;
+        }
+
+        /* Touch screens have no hover: the remove buttons are always there */
+        @media (hover: none) {
+            #phc-control-panel .phc-word-x {
+                visibility: visible;
+            }
+        }
+
+        #phc-control-panel #phc-words-input {
+            flex: 1 0 70px;
+            min-width: 70px;
+            height: 16px;
+            margin: 0;
+            padding: 0 2px;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-family: inherit;
+            font-size: 11px;
+            line-height: 16px;
+            outline: none;
+            box-shadow: none;
+        }
+
+        #phc-control-panel #phc-words-input::placeholder {
+            color: #666;
+        }
+
+        .phc-word-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            padding: 0 0 3px 18px;
+        }
+
+        #phc-control-panel .phc-word-sugg {
+            flex: 0 0 auto;
+            margin: 0;
+            padding: 0 4px;
+            border: 1px dashed #444;
+            border-radius: 3px;
+            background: none;
+            color: #9a9a9a;
+            font-family: inherit;
+            font-size: 10px;
+            line-height: 13px;
+            cursor: pointer;
+        }
+
+        #phc-control-panel .phc-word-sugg:hover {
             border-color: #ff9000;
             color: #ff9000;
         }
@@ -983,7 +1174,8 @@
         const current = currentViewkey();
         const shortLimit = durationLimit(hideShort, 'shortMinutes');
         const longLimit = durationLimit(hideLong, 'longMinutes');
-        const hidden = { ignored: 0, channel: 0, watched: 0, short: 0, long: 0 };
+        const wordsOn = hideWords && wordMatchers.length > 0;
+        const hidden = { ignored: 0, channel: 0, watched: 0, words: 0, short: 0, long: 0 };
 
         document.querySelectorAll(CARD_SELECTOR).forEach(card => {
             const info = readCard(card);
@@ -998,11 +1190,13 @@
             const isWatched = info.siteWatched || watchedKeys.has(info.key);
             const isShort = shortLimit !== null && info.duration !== null && info.duration < shortLimit;
             const isLong = longLimit !== null && info.duration !== null && info.duration > longLimit;
+            const hasWord = wordsOn && wordMatchers.some(re => re.test(info.fullTitle));
 
             let reason = null;
             if (isIgnored && hideIgnored)                     reason = 'ignored';
             else if (isChannelBlocked && hideBlockedChannels) reason = 'channel';
             else if (isWatched && hideWatched)                reason = 'watched';
+            else if (hasWord)                                 reason = 'words';
             else if (isShort)                                 reason = 'short';
             else if (isLong)                                  reason = 'long';
 
@@ -1426,11 +1620,12 @@
             }
         });
         updateMasterToggle();
-        updateDurationUI();
+        updateFilterOptionsUI();
     }
 
-    // A length box shows only while its filter is on; presets only while the box is empty
-    function updateDurationUI() {
+    // A length box shows only while its filter is on; presets only while the box is
+    // empty. The word box shows while its filter is on, with the unused suggestions
+    function updateFilterOptionsUI() {
         toggleDefs.forEach(t => {
             if (!t.duration) return;
             const input = document.getElementById(t.duration.inputId);
@@ -1441,13 +1636,68 @@
             input.parentElement.style.display = on ? '' : 'none';
             presets.style.display = on && input.value === '' ? '' : 'none';
         });
+
+        const editor = document.getElementById('phc-words-editor');
+        const suggestions = document.getElementById('phc-word-suggestions');
+        if (editor) editor.style.display = hideWords ? '' : 'none';
+        if (suggestions) suggestions.style.display = suggestions.children.length ? '' : 'none';
+    }
+
+    // Title words as tags in the box, each with a remove button, then the suggestions
+    // that are not in the list yet
+    function renderWords() {
+        const box = document.getElementById('phc-words-box');
+        const input = document.getElementById('phc-words-input');
+        const suggestions = document.getElementById('phc-word-suggestions');
+        if (!box || !input || !suggestions) return;
+
+        box.querySelectorAll('.phc-word').forEach(el => el.remove());
+        titleWords.forEach(word => {
+            const tag = document.createElement('span');
+            tag.className = 'phc-word';
+            tag.dataset.word = word;
+
+            const text = document.createElement('span');
+            text.className = 'phc-word-text';
+            text.textContent = word;
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'phc-word-x';
+            remove.title = 'Remove';
+            remove.textContent = '×';
+
+            tag.append(text, remove);
+            box.insertBefore(tag, input);
+        });
+
+        suggestions.textContent = '';
+        WORD_SUGGESTIONS.filter(word => !titleWords.includes(word)).forEach(word => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'phc-word-sugg';
+            btn.dataset.word = word;
+            btn.textContent = `+ ${word}`;
+            btn.title = 'Add to the list';
+            suggestions.appendChild(btn);
+        });
+
+        updateFilterOptionsUI();
+    }
+
+    function setTitleWords(list) {
+        titleWords = cleanWords(list);
+        GM_setValue('titleWords', titleWords);
+        rebuildWordMatchers();
+        renderWords();
+        filterVideos();
     }
 
     function setDurationMinutes(def, text) {
         const value = validMinutes(parseInt(text, 10));
         durationMinutes[def.duration.valueKey] = value;
         GM_setValue(def.duration.valueKey, value);
-        updateDurationUI();
+        updateFilterOptionsUI();
         scheduleFilter(150);
     }
 
@@ -1463,9 +1713,9 @@
         if (value) value.textContent = scaleThumbs ? `×${thumbScale.toFixed(1)}` : '';
     }
 
-    // The toggles that "All" switches: everything except the length filters
+    // The toggles that "All" switches: everything except the length and word filters
     function masterDefs() {
-        return toggleDefs.filter(t => !t.duration);
+        return toggleDefs.filter(t => !t.duration && !t.words);
     }
 
     function updateMasterToggle() {
@@ -1496,8 +1746,9 @@
                 </div>` : ''}
         `;
 
-        const togglesHtml = toggleDefs.filter(t => !t.duration).map(toggleHtml).join('');
+        const togglesHtml = masterDefs().map(toggleHtml).join('');
         const durationHtml = toggleDefs.filter(t => t.duration).map(toggleHtml).join('');
+        const wordsHtml = toggleHtml(toggleDefs.find(t => t.words));
 
         const panel = document.createElement('div');
         panel.id = 'phc-control-panel';
@@ -1519,6 +1770,17 @@
                     </div>
                     ${togglesHtml}
                     <div id="phc-duration-block">${durationHtml}</div>
+                    <div id="phc-words-block">
+                        ${wordsHtml}
+                        <div id="phc-words-editor">
+                            <div class="phc-words-box" id="phc-words-box">
+                                <input type="text" id="phc-words-input" maxlength="${WORD_MAX_LENGTH}" autocomplete="off" spellcheck="false"
+                                       placeholder="Add a word, Enter"
+                                       title="A word hides videos with that whole word in the title. word* also matches longer words (farting), *word* matches it anywhere. Commas add several at once">
+                            </div>
+                            <div class="phc-word-suggestions" id="phc-word-suggestions"></div>
+                        </div>
+                    </div>
                 </div>
                 <div id="phc-view-block">
                     <div class="phc-toggle">
@@ -1555,7 +1817,7 @@
                 toggleKeys[t.key](e.target.checked);
                 GM_setValue(t.key, e.target.checked);
                 updateMasterToggle();
-                updateDurationUI();
+                updateFilterOptionsUI();
                 filterVideos();
             });
 
@@ -1578,6 +1840,36 @@
                 input.value = btn.dataset.minutes;
                 setDurationMinutes(t, input.value);
             });
+        });
+
+        const wordsBox = document.getElementById('phc-words-box');
+        const wordsInput = document.getElementById('phc-words-input');
+
+        // Enter turns the typed text into tags; commas separate several words
+        wordsInput.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key !== 'Enter' || e.isComposing) return;
+            e.preventDefault();
+            const added = wordsInput.value.split(',').map(normalizeWord).filter(Boolean);
+            wordsInput.value = '';
+            if (added.length) setTitleWords([...titleWords, ...added]);
+        });
+        // Typing must not reach the site's keyboard shortcuts
+        ['keyup', 'keypress'].forEach(type => wordsInput.addEventListener(type, e => e.stopPropagation()));
+
+        wordsBox.addEventListener('click', (e) => {
+            const remove = e.target.closest('.phc-word-x');
+            if (remove) {
+                const word = remove.parentElement.dataset.word;
+                setTitleWords(titleWords.filter(w => w !== word));
+                return;
+            }
+            if (!e.target.closest('.phc-word')) wordsInput.focus();
+        });
+
+        document.getElementById('phc-word-suggestions').addEventListener('click', (e) => {
+            const btn = e.target.closest('.phc-word-sugg');
+            if (btn) setTitleWords([...titleWords, btn.dataset.word]);
         });
 
         document.getElementById('phc-scale-toggle').addEventListener('change', (e) => {
@@ -1605,7 +1897,7 @@
                 if (cb) cb.checked = on;
             });
             updateMasterToggle();
-            updateDurationUI();
+            updateFilterOptionsUI();
             filterVideos();
         });
 
@@ -1615,7 +1907,7 @@
         document.getElementById('phc-show-donate').addEventListener('click', showDonateBanner);
 
         updateMasterToggle();
-        updateDurationUI();
+        renderWords();
         syncScaleUI();
         updatePanelView();
     }

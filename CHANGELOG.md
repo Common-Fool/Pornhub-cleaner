@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.4 — 2026-12-04
+- New filter: **Words in title**. Words and phrases are added as tags in a box in the panel, with suggestions under it (`compilation*`, `fart*`, `bts`, `behind the scenes`, `backstage`, `trans`, `gay`). A plain word matches the whole word, `word*` also matches longer words and `*word*` matches it anywhere.
 - Fixed: with **Thumbnail size** on, the column of videos next to the player jumped to the left edge of the window, behind the player, and its thumbnails grew. It now stays in place at its own size.
 
 ## 1.3 — 2026-12-04

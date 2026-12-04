@@ -2,7 +2,7 @@
 
 📢 Updates and new projects: [Telegram channel](https://t.me/common_fool)
 
-A userscript that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore, every video from channels you've blocked and videos that are too short or too long, keeps its own watch history and can make thumbnails bigger. You control all of it from a small panel in the corner of the page.
+A userscript that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore, every video from channels you've blocked, videos with words you don't want in the title and videos that are too short or too long, keeps its own watch history and can make thumbnails bigger. You control all of it from a small panel in the corner of the page.
 
 <p align="center">
   <img src="screenshots/panel.png" alt="Pornhub Cleaner control panel" width="180">
@@ -36,8 +36,9 @@ Each filter has a checkbox and a live count of how many videos it is hiding on t
 | **Watched** | Videos the site labels "Watched", and videos in the script's own history | On |
 | **Shorter than** | Videos shorter than the number of minutes you set | Off |
 | **Longer than** | Videos longer than the number of minutes you set | Off |
+| **Words in title** | Videos whose title has one of your words or phrases | Off |
 
-The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on or off at once; the length filters below it are left as they are. It shows a partial state when only some of those three are on, and its counter shows how many videos they hide together.
+The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on or off at once; the length and title word filters below it are left as they are. It shows a partial state when only some of those three are on, and its counter shows how many videos they hide together.
 
 ### Video length
 
@@ -45,6 +46,24 @@ The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on o
 - While the box is empty, a row of presets sits under it: 2, 5, 10 and 30 minutes for **Shorter than**, 10, 30 and 60 minutes for **Longer than**. Click one to fill the box, or type any whole number of minutes yourself.
 - With an empty box the filter hides nothing. The numbers are remembered when you turn a filter off.
 - The **All** checkbox doesn't switch the length filters.
+
+### Words in title
+
+- Turn on **Words in title** and a box appears under it. Type a word or a phrase and press **Enter**: it becomes a tag, and every video with it in the title is hidden. Separate several words with commas to add them at once.
+- Hover over a tag and click its **×** to remove it.
+- Under the box there are suggestions: `compilation*`, `fart*`, `bts`, `behind the scenes`, `backstage`, `trans`, `gay`. Click one to add it; it disappears from the suggestions.
+- Case doesn't matter. How a tag matches:
+
+  | Tag | Matches | Doesn't match |
+  |---|---|---|
+  | `gay` | the whole word only: *Gay guys* | *gayporn* |
+  | `fart*` | words that start with it: *fart*, *farting* | *art farm* |
+  | `*cam*` | words that have it anywhere: *webcam*, *camera* | |
+  | `behind the scenes` | the phrase, also with hyphens or underscores: *behind-the-scenes* | *behind scenes* |
+
+- The whole title is checked, even when the site cuts it short on the card.
+- On a language version of the site the titles may be translated, so write the words in the language you see the titles in.
+- The words are remembered when you turn the filter off. The **All** checkbox doesn't switch this filter.
 
 ### Thumbnail size
 
