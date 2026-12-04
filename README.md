@@ -1,0 +1,100 @@
+# Pornhub Cleaner
+
+📢 Updates and new projects: [Telegram channel](https://t.me/common_fool)
+
+A userscript that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore and every video from channels you've blocked, and keeps its own watch history. You control all of it from a small panel in the corner of the page.
+
+<p align="center">
+  <img src="screenshots/panel.png" alt="Pornhub Cleaner control panel" width="152">
+</p>
+
+## Installation
+
+1. Install a userscript manager:
+   - [Tampermonkey](https://www.tampermonkey.net/) (Chrome, Edge, Firefox, Safari, Opera)
+   - [Violentmonkey](https://violentmonkey.github.io/) (Chrome, Edge, Firefox)
+2. Click this link to install the script:
+   **[pornhub-cleaner.user.js](https://raw.githubusercontent.com/Common-Fool/Pornhub-cleaner/main/pornhub-cleaner.user.js)**
+3. Confirm the installation in your userscript manager, then open [pornhub.com](https://www.pornhub.com).
+
+### Auto-updates
+
+The script declares `@updateURL` and `@downloadURL` pointing to this repository. Your userscript manager checks for new versions on its own schedule (once a day by default in Tampermonkey) and installs them whenever the `@version` number goes up. To check right away, use **Check for userscript updates** in the Tampermonkey menu.
+
+## Features
+
+### Filters
+
+Each filter has a checkbox and a live count of how many videos it is hiding on the current page.
+
+| Filter | What it hides | Default |
+|---|---|---|
+| **Ignored** | Videos you added to your ignore list | On |
+| **Channels** | All videos from channels, models and users you blocked | On |
+| **Watched** | Videos the site labels "Watched", and videos in the script's own history | On |
+
+The **All** master checkbox turns every filter on or off at once. It shows a partial state when only some filters are on, and its counter shows the total number of hidden videos.
+
+### Ignoring videos and blocking channels
+
+- **Ignore a video**: hover over a thumbnail and click the round **✕** button in its corner. The video disappears and is added to the ignore list.
+- **Block a channel**: hover over a video and click the small **✕** next to the name of whoever uploaded it: a channel, a model, a pornstar or a user. Every video from them is hidden.
+
+### Watched history
+
+- Every video page you open is added to the history, and so is a video you open from a thumbnail with a left or middle click.
+- Videos that carry the site's own "Watched" label are hidden as well. They are not copied into the script's history.
+- Videos are matched by their `viewkey`, so they're recognized on every page and every language subdomain.
+- **Import from history** (📥) reads a `.csv`, `.txt` or `.json` file and adds every video link in it to the history: an export of your browser history, or a file exported by this script. Duplicates are skipped.
+- **Export** (📤) downloads your watched list as `pornhub_watched.json`.
+- Duplicate and broken entries are removed automatically on page load.
+
+### Managing lists
+
+The links at the bottom of the panel open a window for each list:
+
+- **Ignored videos**
+- **Blocked channels**
+- **Watched** (the 100 most recent are shown)
+
+In each window you can open an entry, remove a single entry, or clear the whole list.
+
+### Other details
+
+- **Collapsible panel**: the ▼ / ▲ button collapses the panel to just its title. The state is remembered.
+- **Sync between tabs**: settings and lists update live in every open Pornhub tab.
+- **New videos are filtered as they appear**, for example when more related videos load.
+- **Local storage only**: all data is kept in your userscript manager's storage and never leaves your browser.
+- **Donation reminder**: about once a week a small banner in the bottom-left corner suggests supporting the project. Closing it or following one of its links hides it for another week. You can also open it any time with **Support the project** in the panel.
+
+## Support the project
+
+If the script is useful to you, you can support its development:
+
+<p align="center">
+  <img src="screenshots/donate.png" alt="Donation banner" width="250">
+</p>
+
+| Method | Link |
+|---|---|
+| Monobank (jar, any bank card) | [send.monobank.ua/jar/6m4nBQCW9B](https://send.monobank.ua/jar/6m4nBQCW9B) |
+| Ko-fi | [ko-fi.com/commonfool](https://ko-fi.com/commonfool) |
+| Crypto (NOWPayments) | [nowpayments.io/donation/commonfool](https://nowpayments.io/donation/commonfool) |
+
+## Supported sites
+
+- `https://www.pornhub.com/*` and every language subdomain (`de.pornhub.com`, `fr.pornhub.com`, …), matched by `https://*.pornhub.com/*`
+
+## Notes
+
+- The script relies on Pornhub's desktop page markup. If the site changes its layout, some filters may stop working until the script is updated. Please [open an issue](https://github.com/Common-Fool/Pornhub-cleaner/issues) if that happens.
+- The mobile site (`m.pornhub.com`) uses different markup and hasn't been tested.
+- A page made only of videos you've already seen, such as your watch history on the site, looks empty while the **Watched** filter is on. Turn the filter off to see it.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE)
