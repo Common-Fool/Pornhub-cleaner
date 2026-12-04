@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6 — 2026-12-04
+- With **Thumbnail size** on, the lists under the player leave half a thumbnail of space at the window edges instead of reaching almost to them. In windows where the site leaves less space than that, the lists stay as the site made them.
+
 ## 1.5 — 2026-12-04
 - **Words in title** is now called **Keywords filter**.
 - New **Total hidden** counter under the filters: every video hidden on the page, including the length and keyword filters, which **All** doesn't count.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.5
+// @version      1.6
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -1230,8 +1230,11 @@
 
     // ==================== Thumbnail scale ====================
 
-    // Space kept free at the window edges by stretched lists
-    const EDGE = 16;
+    // Space left at each window edge by a stretched list: half of the site's own card
+    // width, or this when the list has no grid to measure
+    const EDGE_FALLBACK = 160;
+    // Space between a stretched list and the column next to the player
+    const COLUMN_GAP = 16;
 
     // Lists changed by applyThumbScale, with the width they got
     const scaledLists = new Map();
@@ -1247,25 +1250,28 @@
         return lists;
     }
 
-    // Stretches a list under the player from the left edge of the window to the right
-    // edge, or to the column next to the player when that column reaches down this far
-    function stretchList(list) {
+    // Stretches a list under the player across the window, leaving `edge` pixels at
+    // each side, or up to the column next to the player when that column reaches down
+    // this far. A list never gets narrower than the site made it
+    function stretchList(list, edge) {
         const rect = list.getBoundingClientRect();
         if (!rect.width) return;
 
-        let right = document.documentElement.clientWidth - EDGE;
+        const left = Math.min(edge, rect.left);
+        let right = document.documentElement.clientWidth - edge;
         document.querySelectorAll(RIGHT_COLUMN_SELECTOR).forEach(el => {
             const column = el.getBoundingClientRect();
             if (column.height && column.bottom > rect.top && column.left > rect.left) {
-                right = Math.min(right, Math.max(rect.right, column.left - EDGE));
+                right = Math.min(right, column.left - COLUMN_GAP);
             }
         });
+        right = Math.max(right, rect.right);
 
-        const width = right - EDGE;
-        if (width <= rect.width) return;
+        const width = right - left;
+        if (width <= rect.width + 1) return;
 
         const margin = parseFloat(getComputedStyle(list).marginLeft) || 0;
-        list.style.setProperty('margin-left', `${margin + EDGE - rect.left}px`, 'important');
+        list.style.setProperty('margin-left', `${margin + left - rect.left}px`, 'important');
         list.style.setProperty('width', `${width}px`, 'important');
         list.style.setProperty('max-width', 'none', 'important');
         list.style.setProperty('box-sizing', 'border-box', 'important');
@@ -1309,7 +1315,7 @@
             const column = isGrid ? parseFloat(style.gridTemplateColumns) : 0;
             const gap = parseFloat(style.columnGap) || 0;
 
-            if (list.closest(STRETCH_SELECTOR)) stretchList(list);
+            if (list.closest(STRETCH_SELECTOR)) stretchList(list, column ? Math.round(column / 2) : EDGE_FALLBACK);
             scaledLists.set(list, list.getBoundingClientRect().width);
 
             // Grid columns are resized to fit the zoomed cards. Other layouts make
