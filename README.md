@@ -36,9 +36,11 @@ Each filter has a checkbox and a live count of how many videos it is hiding on t
 | **Watched** | Videos the site labels "Watched", and videos in the script's own history | On |
 | **Shorter than** | Videos shorter than the number of minutes you set | Off |
 | **Longer than** | Videos longer than the number of minutes you set | Off |
-| **Words in title** | Videos whose title has one of your words or phrases | Off |
+| **Keywords filter** | Videos whose title has one of your words or phrases | Off |
 
 The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on or off at once; the length and title word filters below it are left as they are. It shows a partial state when only some of those three are on, and its counter shows how many videos they hide together.
+
+**Total hidden** under the filters counts every video hidden on the page, by any filter.
 
 ### Video length
 
@@ -47,11 +49,11 @@ The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on o
 - With an empty box the filter hides nothing. The numbers are remembered when you turn a filter off.
 - The **All** checkbox doesn't switch the length filters.
 
-### Words in title
+### Keywords filter
 
-- Turn on **Words in title** and a box appears under it. Type a word or a phrase and press **Enter**: it becomes a tag, and every video with it in the title is hidden. Separate several words with commas to add them at once.
+- Turn on **Keywords filter** and a box appears under it. Type a word or a phrase and press **Enter**: it becomes a tag, and every video with it in the title is hidden. Separate several words with commas to add them at once.
 - Hover over a tag and click its **×** to remove it.
-- Under the box there are suggestions: `compilation*`, `fart*`, `bts`, `behind the scenes`, `backstage`, `trans`, `gay`. Click one to add it; it disappears from the suggestions.
+- Under the box there are suggestions: `compilation`, `fart*`, `bts`, `behind the scenes`, `backstage`, `trans`, `gay`. Click one to add it; it disappears from the suggestions.
 - Case doesn't matter. How a tag matches:
 
   | Tag | Matches | Doesn't match |
@@ -67,7 +69,7 @@ The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on o
 
 ### Thumbnail size
 
-- Turn on **Thumbnail size** and a slider appears under it. It makes the video cards from their usual size up to twice as big, in steps of 0.1.
+- Turn on **Thumbnail size** and a slider appears under it. It makes the video cards from their usual size up to three times as big, in steps of 0.1.
 - The slider sets how many cards fit in a row; the cards then grow or shrink a little so that the row fills the whole width of the list, without empty space at the sides. Titles and channel names keep their normal text size.
 - On a video page the lists under the player (Related, Recommended, Playlist) stretch across the whole window. If the column next to the player reaches down beside them, they stop at that column instead of covering it.
 - The column of videos next to the player and the site's header menus keep their size: their layout depends on it.

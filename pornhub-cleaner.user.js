@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.4
+// @version      1.5
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -43,11 +43,11 @@
 
     // ==================== Data ====================
 
-    // Thumbnail size: from the site's own size up to twice as big
-    const SCALE_MIN = 1, SCALE_MAX = 2, SCALE_STEP = 0.1;
+    // Thumbnail size: from the site's own size up to three times as big
+    const SCALE_MIN = 1, SCALE_MAX = 3, SCALE_STEP = 0.1;
 
     // Title words offered under the word box until they are added
-    const WORD_SUGGESTIONS = ['compilation*', 'fart*', 'bts', 'behind the scenes', 'backstage', 'trans', 'gay'];
+    const WORD_SUGGESTIONS = ['compilation', 'fart*', 'bts', 'behind the scenes', 'backstage', 'trans', 'gay'];
     const WORD_MAX_LENGTH = 60;
 
     let hideIgnored = GM_getValue('hideIgnored', true);
@@ -123,7 +123,7 @@
           duration: { valueKey: 'shortMinutes', inputId: 'phc-short-minutes', presetsId: 'phc-short-presets', presets: [2, 5, 10, 30] } },
         { id: 'phc-long-toggle',             countId: 'phc-cnt-long',     key: 'hideLong',            reason: 'long',    label: 'Longer than',  get: () => hideLong,
           duration: { valueKey: 'longMinutes', inputId: 'phc-long-minutes', presetsId: 'phc-long-presets', presets: [10, 30, 60] } },
-        { id: 'phc-words-toggle',            countId: 'phc-cnt-words',    key: 'hideWords',           reason: 'words',   label: 'Words in title', get: () => hideWords,
+        { id: 'phc-words-toggle',            countId: 'phc-cnt-words',    key: 'hideWords',           reason: 'words',   label: 'Keywords filter', get: () => hideWords,
           words: true },
     ];
 
@@ -528,6 +528,24 @@
             color: #ff9000;
         }
 
+        /* Everything hidden on the page, whichever filter hid it */
+        .phc-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-top: 3px;
+            padding: 4px 0 1px 18px;
+            border-top: 1px solid #2a2a2a;
+            font-size: 11px;
+            color: #ddd;
+        }
+
+        #phc-control-panel .phc-total-row .phc-count {
+            color: #ff9000;
+            font-weight: bold;
+        }
+
         /* Title words: tags in a box with the text field after them */
         .phc-words-box {
             display: flex;
@@ -536,7 +554,7 @@
             gap: 3px;
             max-height: 118px;
             overflow-y: auto;
-            margin: 2px 0 3px 18px;
+            margin: 2px 0 3px 0;
             padding: 3px;
             border: 1px solid #555;
             border-radius: 3px;
@@ -632,7 +650,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 3px;
-            padding: 0 0 3px 18px;
+            padding: 0 0 3px 0;
         }
 
         #phc-control-panel .phc-word-sugg {
@@ -665,7 +683,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            padding: 2px 0 3px 18px;
+            padding: 2px 0 3px 0;
             font-size: 9px;
             color: #7a7a7a;
         }
@@ -1338,6 +1356,7 @@
     function updateStats(hidden) {
         const counts = {
             'phc-cnt-total': masterDefs().reduce((sum, t) => sum + hidden[t.reason], 0),
+            'phc-cnt-hidden': Object.values(hidden).reduce((sum, n) => sum + n, 0),
             'phc-link-ignored-count':  ignoredVideos.length,
             'phc-link-channels-count': blockedChannels.length,
             'phc-link-watched-count':  watchedVideos.length,
@@ -1672,7 +1691,10 @@
         });
 
         suggestions.textContent = '';
-        WORD_SUGGESTIONS.filter(word => !titleWords.includes(word)).forEach(word => {
+        // Not offered again when the list has the same word, with or without asterisks
+        const bare = word => word.replace(/\*/g, '');
+        const added = new Set(titleWords.map(bare));
+        WORD_SUGGESTIONS.filter(word => !added.has(bare(word))).forEach(word => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'phc-word-sugg';
@@ -1780,6 +1802,10 @@
                             </div>
                             <div class="phc-word-suggestions" id="phc-word-suggestions"></div>
                         </div>
+                    </div>
+                    <div class="phc-total-row">
+                        <span>Total hidden</span>
+                        <span class="phc-count" id="phc-cnt-hidden">0</span>
                     </div>
                 </div>
                 <div id="phc-view-block">

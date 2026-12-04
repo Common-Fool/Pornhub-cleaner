@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5 — 2026-12-04
+- **Words in title** is now called **Keywords filter**.
+- New **Total hidden** counter under the filters: every video hidden on the page, including the length and keyword filters, which **All** doesn't count.
+- **Thumbnail size** goes up to ×3 again.
+- The keyword box and the size slider take the whole width of the panel.
+- The `compilation` suggestion has no asterisk. A suggestion is not offered while the list has the same word with or without asterisks.
+
 ## 1.4 — 2026-12-04
 - New filter: **Words in title**. Words and phrases are added as tags in a box in the panel, with suggestions under it (`compilation*`, `fart*`, `bts`, `behind the scenes`, `backstage`, `trans`, `gay`). A plain word matches the whole word, `word*` also matches longer words and `*word*` matches it anywhere.
 - Fixed: with **Thumbnail size** on, the column of videos next to the player jumped to the left edge of the window, behind the player, and its thumbnails grew. It now stays in place at its own size.
