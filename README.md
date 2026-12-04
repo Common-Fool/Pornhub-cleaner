@@ -47,9 +47,9 @@ The **All** master checkbox turns **Ignored**, **Channels** and **Watched** on o
 ### Thumbnail size
 
 - Turn on **Thumbnail size** and a slider appears under it. It makes the video cards from their usual size up to twice as big, in steps of 0.1.
-- Bigger cards line up from the left edge of the list. Titles and channel names keep their normal text size.
+- The slider sets how many cards fit in a row; the cards then grow or shrink a little so that the row fills the whole width of the list, without empty space at the sides. Titles and channel names keep their normal text size.
+- On a video page the lists under the player (Related, Recommended, Playlist) stretch across the whole window. If the column next to the player reaches down beside them, they stop at that column instead of covering it.
 - The column of videos next to the player and the site's header menus keep their size: their layout depends on it.
-- A card never grows wider than the list it sits in, so in a narrow window the largest sizes stop at the width of the list.
 - The thumbnails are the site's own small images, so they get softer the more you enlarge them.
 
 ### Ignoring videos and blocking channels

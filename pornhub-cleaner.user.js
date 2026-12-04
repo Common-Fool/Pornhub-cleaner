@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.2
+// @version      1.3
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -32,8 +32,12 @@
     // Video length on the thumbnail, "12:34" or "1:02:03"
     const DURATION_SELECTOR = '.marker-overlays .duration, .duration';
     // Filtered, but never scaled: the header dropdowns and the column next to the
-    // player, whose layout depends on the thumbnail size
+    // player, whose layout depends on the thumbnail size. The site moves cards into
+    // that column after loading, so the check is made in CSS and on every resize
     const NO_SCALE_SELECTOR = '#header, header, #hd-rightColVideoPage';
+    // Lists under the player: with bigger thumbnails they stretch across the window
+    const STRETCH_SELECTOR = '#hd-leftColVideoPage';
+    const RIGHT_COLUMN_ID = 'hd-rightColVideoPage';
 
     // ==================== Data ====================
 
@@ -485,13 +489,19 @@
         }
 
         /* Bigger thumbnails: the card is zoomed, its text and our button keep their size */
-        html.phc-scaling .phc-scalable {
+        html.phc-scaling .phc-card {
             zoom: var(--phc-scale);
         }
 
-        html.phc-scaling .phc-scalable .thumbnail-info-wrapper,
-        html.phc-scaling .phc-scalable .phc-ignore-btn {
+        html.phc-scaling .phc-card .thumbnail-info-wrapper,
+        html.phc-scaling .phc-card .phc-ignore-btn {
             zoom: var(--phc-unscale);
+        }
+
+        html.phc-scaling :is(#header, header, #hd-rightColVideoPage) .phc-card,
+        html.phc-scaling :is(#header, header, #hd-rightColVideoPage) .phc-card .thumbnail-info-wrapper,
+        html.phc-scaling :is(#header, header, #hd-rightColVideoPage) .phc-card .phc-ignore-btn {
+            zoom: 1 !important;
         }
 
         #phc-lists-block {
@@ -972,20 +982,13 @@
         const shortLimit = durationLimit(hideShort, 'shortMinutes');
         const longLimit = durationLimit(hideLong, 'longMinutes');
         const hidden = { ignored: 0, channel: 0, watched: 0, short: 0, long: 0 };
-        let newScalable = false;
 
         document.querySelectorAll(CARD_SELECTOR).forEach(card => {
             const info = readCard(card);
             // Leave alone cards without a video and the video that is playing right now
             if (!info.key || info.key === current) return;
 
-            if (!card.classList.contains('phc-card')) {
-                card.classList.add('phc-card');
-                if (!card.closest(NO_SCALE_SELECTOR)) {
-                    card.classList.add('phc-scalable');
-                    newScalable = true;
-                }
-            }
+            card.classList.add('phc-card');
 
             const isIgnored = ignoredKeys.has(info.key);
             const isChannelBlocked = !!info.uploaderKey && blockedKeys.has(info.uploaderKey);
@@ -1009,59 +1012,123 @@
         });
 
         updateStats(hidden);
-        if (newScalable) applyThumbScale();
     }
 
     // ==================== Thumbnail scale ====================
 
-    // Lists whose grid columns were widened for bigger cards
-    const scaledLists = new Set();
+    // Space kept free at the window edges by stretched lists
+    const EDGE = 16;
+
+    // Lists changed by applyThumbScale, with the width they got
+    const scaledLists = new Map();
+    const LIST_PROPS = ['grid-template-columns', 'justify-content', 'margin-left', 'width', 'max-width', 'box-sizing', '--phc-scale', '--phc-unscale'];
+
+    // Lists of cards that may be scaled right now
+    function scalableLists() {
+        const lists = new Set();
+        document.querySelectorAll('.phc-card').forEach(card => {
+            const list = card.parentElement;
+            if (list && !lists.has(list) && !list.closest(NO_SCALE_SELECTOR)) lists.add(list);
+        });
+        return lists;
+    }
+
+    // Stretches a list under the player from the left edge of the window to the right
+    // edge, or to the column next to the player when that column reaches down this far
+    function stretchList(list) {
+        const rect = list.getBoundingClientRect();
+        if (!rect.width) return;
+
+        let right = document.documentElement.clientWidth - EDGE;
+        const column = document.getElementById(RIGHT_COLUMN_ID)?.getBoundingClientRect();
+        if (column && column.height && column.bottom > rect.top && column.left > rect.left) {
+            right = Math.min(right, Math.max(rect.right, column.left - EDGE));
+        }
+
+        const width = right - EDGE;
+        if (width <= rect.width) return;
+
+        const margin = parseFloat(getComputedStyle(list).marginLeft) || 0;
+        list.style.setProperty('margin-left', `${margin + EDGE - rect.left}px`, 'important');
+        list.style.setProperty('width', `${width}px`, 'important');
+        list.style.setProperty('max-width', 'none', 'important');
+        list.style.setProperty('box-sizing', 'border-box', 'important');
+    }
+
+    // Picks the number of columns that gives cards closest to the chosen size, then
+    // sizes the cards so that a row fills the list exactly
+    function fitColumns(room, column, gap) {
+        const scaleFor = n => (room - (n - 1) * gap) / n / column;
+
+        let n = Math.max(1, Math.round((room + gap) / (column * thumbScale + gap)));
+        while (n > 1 && scaleFor(n) < 1) n--;
+        while (scaleFor(n) > SCALE_MAX && scaleFor(n + 1) >= 1) n++;
+
+        const scale = scaleFor(n);
+        return scale >= 1 ? { n, scale } : null;
+    }
 
     function applyThumbScale() {
-        const on = scaleThumbs && thumbScale > 1;
+        const on = scaleThumbs;
         const root = document.documentElement;
 
         root.classList.toggle('phc-scaling', on);
         root.style.setProperty('--phc-scale', String(thumbScale));
         root.style.setProperty('--phc-unscale', String(1 / thumbScale));
 
-        scaledLists.forEach(list => {
-            ['grid-template-columns', 'justify-content', '--phc-scale', '--phc-unscale'].forEach(prop => list.style.removeProperty(prop));
+        scaledLists.forEach((width, list) => {
+            listResizeObserver.unobserve(list);
+            LIST_PROPS.forEach(prop => list.style.removeProperty(prop));
         });
         scaledLists.clear();
         if (!on) return;
 
-        const lists = new Set([...document.querySelectorAll('.phc-scalable')].map(card => card.parentElement));
-        lists.forEach(list => {
-            // The site centres its lists: with one or two big cards in a row that
-            // leaves a wide gap on the left, so bigger cards start at the left edge
+        scalableLists().forEach(list => {
+            // The site centres its lists: bigger cards start at the left edge instead
             list.style.setProperty('justify-content', 'flex-start', 'important');
-            scaledLists.add(list);
 
-            // Grids with fixed columns would squeeze a zoomed card: widen the columns
-            // to the same number of times. Other layouts make room on their own
+            // The column size is read before the list is stretched
             const style = getComputedStyle(list);
-            if (!/grid/.test(style.display)) return;
+            const isGrid = /grid/.test(style.display);
+            const column = isGrid ? parseFloat(style.gridTemplateColumns) : 0;
+            const gap = parseFloat(style.columnGap) || 0;
 
-            const column = parseFloat(style.gridTemplateColumns);
+            if (list.closest(STRETCH_SELECTOR)) stretchList(list);
+            scaledLists.set(list, list.getBoundingClientRect().width);
+
+            // Grid columns are resized to fit the zoomed cards. Other layouts make
+            // room on their own and use the chosen size as it is
             if (!column) return;
+            // 1px spare keeps rounding from pushing the last card out of the row
+            const room = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 1;
+            const fit = fitColumns(room, column, gap);
+            if (!fit) return;
 
-            // A card never gets wider than its list
-            const room = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-            const scale = Math.max(1, Math.min(thumbScale, room / column));
-
-            list.style.setProperty('--phc-scale', String(scale));
-            list.style.setProperty('--phc-unscale', String(1 / scale));
-            list.style.setProperty('grid-template-columns', `repeat(auto-fill, ${Math.ceil(column * scale)}px)`, 'important');
+            list.style.setProperty('--phc-scale', String(fit.scale));
+            list.style.setProperty('--phc-unscale', String(1 / fit.scale));
+            list.style.setProperty('grid-template-columns', `repeat(${fit.n}, ${Math.floor(column * fit.scale * 100) / 100}px)`, 'important');
         });
+
+        scaledLists.forEach((width, list) => listResizeObserver.observe(list));
     }
 
     let scaleTimer = null;
 
-    function scheduleThumbScale() {
+    function scheduleThumbScale(delay = 150) {
         clearTimeout(scaleTimer);
-        scaleTimer = setTimeout(applyThumbScale, 150);
+        scaleTimer = setTimeout(applyThumbScale, delay);
     }
+
+    // A list that appears later (another tab under the player) or changes its width
+    // is measured again. Changes made by applyThumbScale itself are ignored
+    const listResizeObserver = new ResizeObserver(entries => {
+        if (!scaleThumbs) return;
+        const changed = entries.some(entry => {
+            const width = scaledLists.get(entry.target);
+            return width === undefined || Math.abs(entry.target.getBoundingClientRect().width - width) > 1;
+        });
+        if (changed) scheduleThumbScale();
+    });
 
     let filterTimer = null;
 
@@ -1653,6 +1720,8 @@
                 for (const node of mutation.addedNodes) {
                     if (node.nodeType === 1 && (node.matches(WATCH) || node.querySelector(WATCH))) {
                         scheduleFilter();
+                        // New or moved cards may belong to a list that isn't sized yet
+                        if (scaleThumbs) scheduleThumbScale();
                         return;
                     }
                 }
@@ -1697,6 +1766,7 @@
         createBlockedChannelsModal();
         createWatchedListModal();
         filterVideos();
+        applyThumbScale();
         installButtonDelegate();
         installWatchDelegate();
         observeVideoList();
