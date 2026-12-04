@@ -15,6 +15,8 @@ A userscript that cleans up Pornhub video listings. It hides videos you've alrea
    - [Violentmonkey](https://violentmonkey.github.io/) (Chrome, Edge, Firefox)
 2. Click this link to install the script:
    **[pornhub-cleaner.user.js](https://raw.githubusercontent.com/Common-Fool/Pornhub-cleaner/main/pornhub-cleaner.user.js)**
+
+   Or install it from [Sleazy Fork](https://sleazyfork.org/scripts/609040-pornhub-cleaner), which is kept in sync with this repository.
 3. Confirm the installation in your userscript manager, then open [pornhub.com](https://www.pornhub.com).
 
 ### Auto-updates
