@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7 — 2026-12-04
+- Fixed: with **Thumbnail size** on, some videos on the home page were narrower than the others and the feed ran past the window edge. The site pins its ad block to the fourth column of the feed, which added an extra narrow column once the feed had fewer columns. Such pinned blocks now move into the last column, and back when the scale is turned off.
+
 ## 1.6 — 2026-12-04
 - With **Thumbnail size** on, the lists under the player leave half a thumbnail of space at the window edges instead of reaching almost to them. In windows where the site leaves less space than that, the lists stay as the site made them.
 

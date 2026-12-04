@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.6
+// @version      1.7
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -1239,6 +1239,9 @@
     // Lists changed by applyThumbScale, with the width they got
     const scaledLists = new Map();
     const LIST_PROPS = ['grid-template-columns', 'justify-content', 'margin-left', 'width', 'max-width', 'box-sizing', '--phc-scale', '--phc-unscale'];
+    // Items moved by fitPinnedItems
+    const movedItems = new Set();
+    const ITEM_PROPS = ['grid-column-start', 'grid-column-end'];
 
     // Lists of cards that may be scaled right now
     function scalableLists() {
@@ -1290,6 +1293,27 @@
         return scale >= 1 ? { n, scale } : null;
     }
 
+    // The site pins some items to a grid column: on the home page the ad block of the
+    // first row sits in column 4. With fewer columns such an item would add a narrow
+    // extra column that the cards flow into too, so it moves into the last column
+    function fitPinnedItems(list, columns) {
+        [...list.children].forEach(item => {
+            const style = getComputedStyle(item);
+            const start = parseInt(style.gridColumnStart, 10);
+            if (!(start > 0)) return;
+
+            const end = style.gridColumnEnd;
+            const endLine = parseInt(end, 10);
+            const span = end.startsWith('span') ? (parseInt(end.slice(4), 10) || 1) : (endLine > start ? endLine - start : 1);
+            if (start + span - 1 <= columns) return;
+
+            const width = Math.min(span, columns);
+            item.style.setProperty('grid-column-start', String(columns - width + 1), 'important');
+            item.style.setProperty('grid-column-end', `span ${width}`, 'important');
+            movedItems.add(item);
+        });
+    }
+
     function applyThumbScale() {
         const on = scaleThumbs;
         const root = document.documentElement;
@@ -1303,6 +1327,8 @@
             LIST_PROPS.forEach(prop => list.style.removeProperty(prop));
         });
         scaledLists.clear();
+        movedItems.forEach(item => ITEM_PROPS.forEach(prop => item.style.removeProperty(prop)));
+        movedItems.clear();
         if (!on) return;
 
         scalableLists().forEach(list => {
@@ -1329,6 +1355,7 @@
             list.style.setProperty('--phc-scale', String(fit.scale));
             list.style.setProperty('--phc-unscale', String(1 / fit.scale));
             list.style.setProperty('grid-template-columns', `repeat(${fit.n}, ${Math.floor(column * fit.scale * 100) / 100}px)`, 'important');
+            fitPinnedItems(list, fit.n);
         });
 
         scaledLists.forEach((width, list) => listResizeObserver.observe(list));
@@ -2050,6 +2077,11 @@
                         scheduleFilter();
                         // New or moved cards may belong to a list that isn't sized yet
                         if (scaleThumbs) scheduleThumbScale();
+                        return;
+                    }
+                    // Anything else added to a resized list (an ad block) may be pinned to a column
+                    if (node.nodeType === 1 && scaleThumbs && scaledLists.has(mutation.target)) {
+                        scheduleThumbScale();
                         return;
                     }
                 }
