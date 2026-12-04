@@ -15,6 +15,8 @@ A userscript that cleans up Pornhub video listings. It hides videos you've alrea
    - [Violentmonkey](https://violentmonkey.github.io/) (Chrome, Edge, Firefox)
 2. Click this link to install the script:
    **[pornhub-cleaner.user.js](https://raw.githubusercontent.com/Common-Fool/Pornhub-cleaner/main/pornhub-cleaner.user.js)**
+
+   Or install it from [Sleazy Fork](https://sleazyfork.org/scripts/609040-pornhub-cleaner), which is kept in sync with this repository.
 3. Confirm the installation in your userscript manager, then open [pornhub.com](https://www.pornhub.com).
 
 ### Auto-updates
@@ -107,6 +109,10 @@ If the script is useful to you, you can support its development:
 - The script relies on Pornhub's desktop page markup. If the site changes its layout, some filters may stop working until the script is updated. Please [open an issue](https://github.com/Common-Fool/Pornhub-cleaner/issues) if that happens.
 - The mobile site (`m.pornhub.com`) uses different markup and hasn't been tested.
 - A page made only of videos you've already seen, such as your watch history on the site, looks empty while the **Watched** filter is on. Turn the filter off to see it.
+
+## Other scripts
+
+- [FapHouse Cleaner](https://github.com/Common-Fool/Faphouse-cleaner): the same idea for FapHouse. Hides premium, paid and VR videos, ignored videos and channels, watched videos and ad blocks.
 
 ## Changelog
 
