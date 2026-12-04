@@ -110,6 +110,10 @@ If the script is useful to you, you can support its development:
 - The mobile site (`m.pornhub.com`) uses different markup and hasn't been tested.
 - A page made only of videos you've already seen, such as your watch history on the site, looks empty while the **Watched** filter is on. Turn the filter off to see it.
 
+## Other scripts
+
+- [FapHouse Cleaner](https://github.com/Common-Fool/Faphouse-cleaner): the same idea for FapHouse. Hides premium, paid and VR videos, ignored videos and channels, watched videos and ad blocks.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
