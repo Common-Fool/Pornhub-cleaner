@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8 — 2026-12-06
+- **Thumbnail size** changes the size smoothly: the cards get exactly the size on the slider and a row holds as many as fit. Before, the cards were fitted to fill the row, so on narrower lists most slider positions gave the same size and it only jumped at a few points (on the Hottest page at about ×1.7).
+- Fixed: on some pages only one column of cards looked enlarged and the others were covered. The site loads the styles of its video grid after the page, and the script had sized the list before them. Lists are now measured again when the site's styles load or the grid changes.
+- The site's column size is measured with the cards at their usual size.
+- The lists under the player stretch across the window only when that fits more cards in a row; otherwise they stay in line with the player.
+
 ## 1.7 — 2026-12-04
 - Fixed: with **Thumbnail size** on, some videos on the home page were narrower than the others and the feed ran past the window edge. The site pins its ad block to the fourth column of the feed, which added an extra narrow column once the feed had fewer columns. Such pinned blocks now move into the last column, and back when the scale is turned off.
 

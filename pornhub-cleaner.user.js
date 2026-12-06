@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pornhub Cleaner
 // @namespace    http://tampermonkey.net/
-// @version      1.7
+// @version      1.8
 // @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
 // @author       Common-Fool
 // @license      MIT
@@ -1236,9 +1236,12 @@
     // Space between a stretched list and the column next to the player
     const COLUMN_GAP = 16;
 
-    // Lists changed by applyThumbScale, with the width they got
+    // Lists changed by applyThumbScale, with the width and the grid columns they ended
+    // up with (see listLayout)
     const scaledLists = new Map();
     const LIST_PROPS = ['grid-template-columns', 'justify-content', 'margin-left', 'width', 'max-width', 'box-sizing', '--phc-scale', '--phc-unscale'];
+    // Set by stretchList
+    const STRETCH_PROPS = ['margin-left', 'width', 'max-width', 'box-sizing'];
     // Items moved by fitPinnedItems
     const movedItems = new Set();
     const ITEM_PROPS = ['grid-column-start', 'grid-column-end'];
@@ -1280,17 +1283,23 @@
         list.style.setProperty('box-sizing', 'border-box', 'important');
     }
 
-    // Picks the number of columns that gives cards closest to the chosen size, then
-    // sizes the cards so that a row fills the list exactly
+    // Cards get exactly the chosen size, no wider than the list, and a row takes as
+    // many of them as fit. What is left of the row stays empty on the right
     function fitColumns(room, column, gap) {
-        const scaleFor = n => (room - (n - 1) * gap) / n / column;
+        const width = Math.min(column * thumbScale, room);
+        if (width < column) return null;
+        // The small allowance keeps float rounding from losing a column that fits exactly
+        const n = Math.max(1, Math.floor((room + gap) / (width + gap) + 0.001));
+        return { n, scale: width / column };
+    }
 
-        let n = Math.max(1, Math.round((room + gap) / (column * thumbScale + gap)));
-        while (n > 1 && scaleFor(n) < 1) n--;
-        while (scaleFor(n) > SCALE_MAX && scaleFor(n + 1) >= 1) n++;
-
-        const scale = scaleFor(n);
-        return scale >= 1 ? { n, scale } : null;
+    // What a list looks like to the browser right now: its width and its grid columns,
+    // including those the browser adds for items pinned outside the grid
+    function listLayout(list) {
+        return {
+            width: list.getBoundingClientRect().width,
+            columns: getComputedStyle(list).gridTemplateColumns,
+        };
     }
 
     // The site pins some items to a grid column: on the home page the ad block of the
@@ -1322,7 +1331,7 @@
         root.style.setProperty('--phc-scale', String(thumbScale));
         root.style.setProperty('--phc-unscale', String(1 / thumbScale));
 
-        scaledLists.forEach((width, list) => {
+        scaledLists.forEach((layout, list) => {
             listResizeObserver.unobserve(list);
             LIST_PROPS.forEach(prop => list.style.removeProperty(prop));
         });
@@ -1335,22 +1344,43 @@
             // The site centres its lists: bigger cards start at the left edge instead
             list.style.setProperty('justify-content', 'flex-start', 'important');
 
-            // The column size is read before the list is stretched
+            // The site's column size is read with the cards at their usual size (some
+            // grids size their columns by what is inside) and before the list is stretched
+            list.style.setProperty('--phc-scale', '1');
+            list.style.setProperty('--phc-unscale', '1');
             const style = getComputedStyle(list);
             const isGrid = /grid/.test(style.display);
             const column = isGrid ? parseFloat(style.gridTemplateColumns) : 0;
             const gap = parseFloat(style.columnGap) || 0;
 
-            if (list.closest(STRETCH_SELECTOR)) stretchList(list, column ? Math.round(column / 2) : EDGE_FALLBACK);
-            scaledLists.set(list, list.getBoundingClientRect().width);
+            const room = () => list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const stretch = !!list.closest(STRETCH_SELECTOR);
+            scaledLists.set(list, null);
 
             // Grid columns are resized to fit the zoomed cards. Other layouts make
             // room on their own and use the chosen size as it is
-            if (!column) return;
-            // 1px spare keeps rounding from pushing the last card out of the row
-            const room = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 1;
-            const fit = fitColumns(room, column, gap);
+            if (!column) {
+                if (stretch) stretchList(list, EDGE_FALLBACK);
+                list.style.removeProperty('--phc-scale');
+                list.style.removeProperty('--phc-unscale');
+                return;
+            }
+
+            // A list narrower than one card keeps the site's size
+            let fit = fitColumns(room(), column, gap);
             if (!fit) return;
+
+            // A list under the player is stretched only when that fits more or bigger
+            // cards in a row; otherwise it stays in line with the player
+            if (stretch) {
+                stretchList(list, Math.round(column / 2));
+                const wide = fitColumns(room(), column, gap);
+                if (wide && (wide.n > fit.n || wide.scale > fit.scale + 0.001)) {
+                    fit = wide;
+                } else {
+                    STRETCH_PROPS.forEach(prop => list.style.removeProperty(prop));
+                }
+            }
 
             list.style.setProperty('--phc-scale', String(fit.scale));
             list.style.setProperty('--phc-unscale', String(1 / fit.scale));
@@ -1358,7 +1388,11 @@
             fitPinnedItems(list, fit.n);
         });
 
-        scaledLists.forEach((width, list) => listResizeObserver.observe(list));
+        // Remembered once everything is set, to tell the site's later changes from ours
+        scaledLists.forEach((layout, list) => {
+            scaledLists.set(list, listLayout(list));
+            listResizeObserver.observe(list);
+        });
     }
 
     let scaleTimer = null;
@@ -1368,16 +1402,26 @@
         scaleTimer = setTimeout(applyThumbScale, delay);
     }
 
-    // A list that appears later (another tab under the player) or changes its width
-    // is measured again. Changes made by applyThumbScale itself are ignored
+    // A list is measured again when it appears later (another tab under the player),
+    // changes its width, or gets other grid columns from the site: its grid styles
+    // may load after the script has run, and an ad block may be pinned to a column
+    // later. Changes made by applyThumbScale itself are ignored
     const listResizeObserver = new ResizeObserver(entries => {
         if (!scaleThumbs) return;
         const changed = entries.some(entry => {
-            const width = scaledLists.get(entry.target);
-            return width === undefined || Math.abs(entry.target.getBoundingClientRect().width - width) > 1;
+            const saved = scaledLists.get(entry.target);
+            if (!saved) return true;
+            const now = listLayout(entry.target);
+            return Math.abs(now.width - saved.width) > 1 || now.columns !== saved.columns;
         });
         if (changed) scheduleThumbScale();
     });
+
+    // The site loads some of its styles late, the grid of the video lists among them
+    document.addEventListener('load', (e) => {
+        if (scaleThumbs && e.target instanceof HTMLLinkElement) scheduleThumbScale();
+    }, true);
+    window.addEventListener('load', () => { if (scaleThumbs) scheduleThumbScale(); });
 
     let filterTimer = null;
 
