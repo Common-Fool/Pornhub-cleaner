@@ -1,8 +1,32 @@
 // ==UserScript==
-// @name         Pornhub Cleaner
+// @name         Pornhub Cleaner
+// @name:ru      Pornhub Cleaner — скрыть просмотренные видео, каналы и ключевые слова
+// @name:uk      Pornhub Cleaner — приховати переглянуті відео, канали й ключові слова
+// @name:de      Pornhub Cleaner – gesehene Videos, Kanäle und Stichwörter ausblenden
+// @name:es      Pornhub Cleaner – oculta vídeos vistos, canales y palabras clave
+// @name:pt-BR   Pornhub Cleaner – oculte vídeos assistidos, canais e palavras-chave
+// @name:fr      Pornhub Cleaner – masquer les vidéos vues, les chaînes et les mots-clés
+// @name:it      Pornhub Cleaner – nascondi video già visti, canali e parole chiave
+// @name:pl      Pornhub Cleaner – ukryj obejrzane filmy, kanały i słowa kluczowe
+// @name:tr      Pornhub Cleaner – izlenen videoları, kanalları ve anahtar kelimeleri gizle
+// @name:ja      Pornhub Cleaner – 視聴済み動画・チャンネル・キーワードを非表示
+// @name:zh-CN   Pornhub Cleaner – 隐藏已看视频、频道和关键词
+// @name:ko      Pornhub Cleaner – 시청한 동영상, 채널, 키워드 숨기기
 // @namespace    http://tampermonkey.net/
-// @version      1.8
-// @description  Hide watched, ignored, too short or too long videos and blocked channels on Pornhub, keep your own watch history and make thumbnails bigger
+// @version      1.9
+// @description  Clean up Pornhub listings: hide watched and ignored videos, blocked channels, title keywords and too short or too long videos, keep your own watch history and make thumbnails bigger.
+// @description:ru Чистит списки видео на Pornhub: скрывает просмотренные и игнорируемые видео, заблокированные каналы, видео со словами в названии и слишком короткие или длинные ролики, ведёт свою историю просмотров и увеличивает миниатюры.
+// @description:uk Очищає списки відео на Pornhub: приховує переглянуті та ігноровані відео, заблоковані канали, відео зі словами в назві та надто короткі чи довгі ролики, веде власну історію переглядів і збільшує мініатюри.
+// @description:de Räumt die Videolisten auf Pornhub auf: blendet gesehene und ignorierte Videos, blockierte Kanäle, Videos mit bestimmten Wörtern im Titel sowie zu kurze oder zu lange Videos aus, führt einen eigenen Verlauf und vergrößert die Vorschaubilder.
+// @description:es Limpia las listas de vídeos de Pornhub: oculta vídeos vistos e ignorados, canales bloqueados, vídeos con ciertas palabras en el título y vídeos demasiado cortos o largos, guarda su propio historial y agranda las miniaturas.
+// @description:pt-BR Limpa as listas de vídeos do Pornhub: oculta vídeos assistidos e ignorados, canais bloqueados, vídeos com certas palavras no título e vídeos curtos ou longos demais, mantém o próprio histórico e aumenta as miniaturas.
+// @description:fr Nettoie les listes de vidéos de Pornhub : masque les vidéos vues et ignorées, les chaînes bloquées, les vidéos avec certains mots dans le titre et les vidéos trop courtes ou trop longues, garde son propre historique et agrandit les miniatures.
+// @description:it Ripulisce gli elenchi di video di Pornhub: nasconde i video già visti e ignorati, i canali bloccati, i video con certe parole nel titolo e quelli troppo corti o troppo lunghi, tiene una propria cronologia e ingrandisce le miniature.
+// @description:pl Porządkuje listy filmów na Pornhub: ukrywa obejrzane i ignorowane filmy, zablokowane kanały, filmy z wybranymi słowami w tytule oraz zbyt krótkie lub zbyt długie, prowadzi własną historię i powiększa miniatury.
+// @description:tr Pornhub video listelerini temizler: izlenen ve yok sayılan videoları, engellenen kanalları, başlığında belirli kelimeler geçen videoları ve çok kısa ya da çok uzun videoları gizler, kendi izleme geçmişini tutar ve küçük resimleri büyütür.
+// @description:ja Pornhub の動画一覧を整理します。視聴済みや無視した動画、ブロックしたチャンネル、タイトルに特定の語を含む動画、短すぎる・長すぎる動画を非表示にし、独自の視聴履歴を記録し、サムネイルを大きくします。
+// @description:zh-CN 清理 Pornhub 视频列表：隐藏已看过和已忽略的视频、已屏蔽的频道、标题含特定词的视频以及过短或过长的视频，保留自己的观看记录，并放大缩略图。
+// @description:ko Pornhub 동영상 목록을 정리합니다. 시청한 동영상과 무시한 동영상, 차단한 채널, 제목에 특정 단어가 있는 동영상, 너무 짧거나 긴 동영상을 숨기고, 자체 시청 기록을 남기며 썸네일을 크게 표시합니다.
 // @author       Common-Fool
 // @license      MIT
 // @homepageURL  https://github.com/Common-Fool/Pornhub-cleaner

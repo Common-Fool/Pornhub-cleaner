@@ -2,7 +2,7 @@
 
 📢 Updates and new projects: [Telegram channel](https://t.me/common_fool)
 
-A userscript that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore, every video from channels you've blocked, videos with words you don't want in the title and videos that are too short or too long, keeps its own watch history and can make thumbnails bigger. You control all of it from a small panel in the corner of the page.
+A free, open-source userscript for Tampermonkey and Violentmonkey that cleans up Pornhub video listings. It hides videos you've already watched, videos you've chosen to ignore, every video from channels you've blocked, videos with words you don't want in the title and videos that are too short or too long, keeps its own watch history and can make thumbnails bigger. You control all of it from a small panel in the corner of the page.
 
 <p align="center">
   <img src="screenshots/panel.png" alt="Pornhub Cleaner control panel" width="180">
@@ -108,6 +108,20 @@ In each window you can open an entry, remove a single entry, or clear the whole 
 - **Local storage only**: all data is kept in your userscript manager's storage and never leaves your browser.
 - **Donation reminder**: about once a week a small banner in the bottom-left corner suggests supporting the project. Closing it or following one of its links hides it for another week. You can also open it any time with **Support the project** in the panel.
 
+## FAQ
+
+**How do I hide watched videos on Pornhub?**
+The **Watched** filter is on by default. It hides the videos the site labels "Watched" and every video you open while the script runs. To also hide videos you watched before installing it, import your browser history.
+
+**How do I block a channel, a model or a pornstar?**
+Hover over a video and click the small ✕ next to the uploader's name. Every video from them is hidden.
+
+**How do I hide videos by keywords or length?**
+Turn on **Keywords filter** and type the words, or turn on **Shorter than** / **Longer than** and set the minutes.
+
+**Is it free? Does it collect any data?**
+It is free and open source under the MIT license. The script makes no network requests of its own, and all its data stays in your userscript manager's storage.
+
 ## Support the project
 
 If the script is useful to you, you can support its development:
@@ -134,7 +148,7 @@ If the script is useful to you, you can support its development:
 
 ## Other scripts
 
-- [FapHouse Cleaner](https://github.com/Common-Fool/Faphouse-cleaner): the same idea for FapHouse. Hides premium, paid and VR videos, ignored videos and channels, watched videos and ad blocks.
+- [FapHouse Cleaner](https://github.com/Common-Fool/Faphouse-cleaner): the same idea for FapHouse. Hides premium, paid, Ultra and VR videos, ignored videos and channels, watched videos and ad blocks.
 
 ## Changelog
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9 — 2026-12-11
+- The script's name and description are now also in Russian, Ukrainian, German, Spanish, Portuguese (Brazil), French, Italian, Polish, Turkish, Japanese, Chinese (Simplified) and Korean. Sleazy Fork and userscript managers show them in the reader's language. No changes in behavior.
+
 ## 1.8 — 2026-12-06
 - **Thumbnail size** changes the size smoothly: the cards get exactly the size on the slider and a row holds as many as fit. Before, the cards were fitted to fill the row, so on narrower lists most slider positions gave the same size and it only jumped at a few points (on the Hottest page at about ×1.7).
 - Fixed: on some pages only one column of cards looked enlarged and the others were covered. The site loads the styles of its video grid after the page, and the script had sized the list before them. Lists are now measured again when the site's styles load or the grid changes.
