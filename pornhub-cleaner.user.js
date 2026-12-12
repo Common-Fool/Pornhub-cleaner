@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Pornhub Cleaner
+// @name         Pornhub Cleaner
 // @name:ru      Pornhub Cleaner — скрыть просмотренные видео, каналы и ключевые слова
 // @name:uk      Pornhub Cleaner — приховати переглянуті відео, канали й ключові слова
 // @name:de      Pornhub Cleaner – gesehene Videos, Kanäle und Stichwörter ausblenden
@@ -13,7 +13,7 @@
 // @name:zh-CN   Pornhub Cleaner – 隐藏已看视频、频道和关键词
 // @name:ko      Pornhub Cleaner – 시청한 동영상, 채널, 키워드 숨기기
 // @namespace    http://tampermonkey.net/
-// @version      1.9
+// @version      1.9.1
 // @description  Clean up Pornhub listings: hide watched and ignored videos, blocked channels, title keywords and too short or too long videos, keep your own watch history and make thumbnails bigger.
 // @description:ru Чистит списки видео на Pornhub: скрывает просмотренные и игнорируемые видео, заблокированные каналы, видео со словами в названии и слишком короткие или длинные ролики, ведёт свою историю просмотров и увеличивает миниатюры.
 // @description:uk Очищає списки відео на Pornhub: приховує переглянуті та ігноровані відео, заблоковані канали, відео зі словами в назві та надто короткі чи довгі ролики, веде власну історію переглядів і збільшує мініатюри.

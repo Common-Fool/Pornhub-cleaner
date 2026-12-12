@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.1 — 2026-12-12
+- The script file has plain line endings again: 1.9 had switched it to Windows ones, with a stray extra one in the `@name` line. No changes in behavior.
+
 ## 1.9 — 2026-12-11
 - The script's name and description are now also in Russian, Ukrainian, German, Spanish, Portuguese (Brazil), French, Italian, Polish, Turkish, Japanese, Chinese (Simplified) and Korean. Sleazy Fork and userscript managers show them in the reader's language. No changes in behavior.
 
