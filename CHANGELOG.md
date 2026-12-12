@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10 — 2026-12-12
+- **Thumbnail size** is much lighter on the page. The site's column size is measured again only when a list really changes (window size, the site's styles), not every time; cards loaded while scrolling no longer make the script re-size the lists; the slider redraws the cards at most once a frame. In Firefox, on a home page with about 300 cards, a loaded batch of cards went from 100–180 ms of work to about 1 ms, and a ten-step slider drag from 1.4 s to 0.25 s.
+- The lists take about 30% less space: entries no longer keep a link (it comes from the video key), stand-in titles or milliseconds in dates. Existing lists are converted once, on the first page after the update. **Export** still writes the links, now as full addresses.
+- The windows with the lists are built when first opened instead of on every page.
+- The file is smaller: the styles are written more compactly and the donation QR code is stored as 232 characters instead of about 3,000.
+
 ## 1.9.1 — 2026-12-12
 - The script file has plain line endings again: 1.9 had switched it to Windows ones, with a stray extra one in the `@name` line. No changes in behavior.
 

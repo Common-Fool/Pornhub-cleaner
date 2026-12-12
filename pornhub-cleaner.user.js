@@ -13,7 +13,7 @@
 // @name:zh-CN   Pornhub Cleaner – 隐藏已看视频、频道和关键词
 // @name:ko      Pornhub Cleaner – 시청한 동영상, 채널, 키워드 숨기기
 // @namespace    http://tampermonkey.net/
-// @version      1.9.1
+// @version      1.10
 // @description  Clean up Pornhub listings: hide watched and ignored videos, blocked channels, title keywords and too short or too long videos, keep your own watch history and make thumbnails bigger.
 // @description:ru Чистит списки видео на Pornhub: скрывает просмотренные и игнорируемые видео, заблокированные каналы, видео со словами в названии и слишком короткие или длинные ролики, ведёт свою историю просмотров и увеличивает миниатюры.
 // @description:uk Очищає списки відео на Pornhub: приховує переглянуті та ігноровані відео, заблоковані канали, відео зі словами в назві та надто короткі чи довгі ролики, веде власну історію переглядів і збільшує мініатюри.
@@ -203,7 +203,25 @@
     ];
 
     // QR code for the Monobank jar link
-    const DONATE_QR_PATH = 'M0 0h7v1H0zM8 0h4v1H8zM15 0h2v1H15zM19 0h2v1H19zM22 0h7v1H22zM0 1h1v1H0zM6 1h1v1H6zM8 1h6v1H8zM16 1h3v1H16zM20 1h1v1H20zM22 1h1v1H22zM28 1h1v1H28zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM10 2h1v1H10zM12 2h1v1H12zM14 2h1v1H14zM16 2h1v1H16zM18 2h1v1H18zM20 2h1v1H20zM22 2h1v1H22zM24 2h3v1H24zM28 2h1v1H28zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h4v1H8zM17 3h1v1H17zM19 3h1v1H19zM22 3h1v1H22zM24 3h3v1H24zM28 3h1v1H28zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM14 4h1v1H14zM17 4h1v1H17zM19 4h2v1H19zM22 4h1v1H22zM24 4h3v1H24zM28 4h1v1H28zM0 5h1v1H0zM6 5h1v1H6zM9 5h4v1H9zM14 5h1v1H14zM16 5h1v1H16zM19 5h2v1H19zM22 5h1v1H22zM28 5h1v1H28zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22 6h7v1H22zM8 7h2v1H8zM11 7h5v1H11zM17 7h4v1H17zM0 8h1v1H0zM2 8h2v1H2zM5 8h3v1H5zM9 8h2v1H9zM13 8h1v1H13zM17 8h1v1H17zM22 8h1v1H22zM25 8h1v1H25zM27 8h2v1H27zM2 9h1v1H2zM4 9h2v1H4zM10 9h1v1H10zM12 9h1v1H12zM17 9h6v1H17zM24 9h1v1H24zM28 9h1v1H28zM0 10h1v1H0zM3 10h2v1H3zM6 10h1v1H6zM9 10h2v1H9zM12 10h1v1H12zM14 10h1v1H14zM18 10h1v1H18zM20 10h4v1H20zM26 10h2v1H26zM0 11h1v1H0zM3 11h1v1H3zM8 11h2v1H8zM11 11h1v1H11zM13 11h1v1H13zM16 11h1v1H16zM18 11h1v1H18zM20 11h1v1H20zM23 11h1v1H23zM28 11h1v1H28zM1 12h6v1H1zM10 12h2v1H10zM15 12h1v1H15zM17 12h1v1H17zM19 12h1v1H19zM25 12h2v1H25zM0 13h1v1H0zM5 13h1v1H5zM8 13h8v1H8zM19 13h1v1H19zM22 13h1v1H22zM26 13h3v1H26zM0 14h1v1H0zM2 14h1v1H2zM5 14h3v1H5zM9 14h1v1H9zM11 14h1v1H11zM14 14h1v1H14zM16 14h2v1H16zM19 14h3v1H19zM24 14h1v1H24zM26 14h3v1H26zM1 15h3v1H1zM5 15h1v1H5zM8 15h1v1H8zM11 15h1v1H11zM13 15h1v1H13zM16 15h1v1H16zM18 15h1v1H18zM23 15h1v1H23zM27 15h1v1H27zM2 16h3v1H2zM6 16h2v1H6zM10 16h1v1H10zM15 16h1v1H15zM18 16h1v1H18zM20 16h2v1H20zM23 16h3v1H23zM27 16h1v1H27zM1 17h1v1H1zM4 17h2v1H4zM7 17h2v1H7zM11 17h3v1H11zM15 17h1v1H15zM20 17h1v1H20zM23 17h1v1H23zM25 17h3v1H25zM0 18h1v1H0zM2 18h2v1H2zM5 18h2v1H5zM9 18h1v1H9zM11 18h1v1H11zM15 18h1v1H15zM18 18h1v1H18zM22 18h3v1H22zM26 18h1v1H26zM4 19h2v1H4zM9 19h1v1H9zM11 19h1v1H11zM16 19h7v1H16zM26 19h1v1H26zM1 20h3v1H1zM5 20h2v1H5zM9 20h5v1H9zM17 20h10v1H17zM8 21h3v1H8zM12 21h3v1H12zM20 21h1v1H20zM24 21h5v1H24zM0 22h7v1H0zM8 22h2v1H8zM11 22h3v1H11zM16 22h1v1H16zM19 22h2v1H19zM22 22h1v1H22zM24 22h2v1H24zM27 22h1v1H27zM0 23h1v1H0zM6 23h1v1H6zM8 23h4v1H8zM20 23h1v1H20zM24 23h2v1H24zM27 23h2v1H27zM0 24h1v1H0zM2 24h3v1H2zM6 24h1v1H6zM9 24h1v1H9zM14 24h1v1H14zM17 24h2v1H17zM20 24h5v1H20zM26 24h2v1H26zM0 25h1v1H0zM2 25h3v1H2zM6 25h1v1H6zM8 25h1v1H8zM11 25h1v1H11zM13 25h4v1H13zM19 25h1v1H19zM21 25h1v1H21zM23 25h3v1H23zM28 25h1v1H28zM0 26h1v1H0zM2 26h3v1H2zM6 26h1v1H6zM8 26h1v1H8zM11 26h1v1H11zM16 26h3v1H16zM20 26h1v1H20zM23 26h1v1H23zM26 26h1v1H26zM28 26h1v1H28zM0 27h1v1H0zM6 27h1v1H6zM9 27h1v1H9zM11 27h1v1H11zM13 27h2v1H13zM16 27h1v1H16zM20 27h1v1H20zM22 27h2v1H22zM25 27h1v1H25zM27 27h1v1H27zM0 28h7v1H0zM8 28h1v1H8zM10 28h2v1H10zM14 28h1v1H14zM16 28h1v1H16zM19 28h2v1H19zM22 28h2v1H22zM25 28h1v1H25zM27 28h1v1H27z';
+    const DONATE_QR = '1fde337f105f9d411745555d175e0a5d17484b5d104f53411fd5557f001bef0016ec884b05850fd1134d45e6121a95210fc62a0c109fe24714ea5b970e929422076425ba09b3a12e16ca2474018a1fc40ecf8ffc001dc11f1fdb935a105e011b17484df61752f2b917521d25104ad16a1fd6536a';
+
+    // SVG path of a QR code given as rows of 29 modules, 8 hex digits a row with the
+    // leftmost module in the highest bit: one rectangle per run of dark modules
+    function qrPath(hex) {
+        let path = '';
+        for (let y = 0; y * 8 < hex.length; y++) {
+            const row = parseInt(hex.substr(y * 8, 8), 16);
+            const dark = x => x < 29 && (row >> (28 - x)) & 1;
+            for (let x = 0; x < 29; x++) {
+                if (!dark(x)) continue;
+                let w = 1;
+                while (dark(x + w)) w++;
+                path += `M${x} ${y}h${w}v1H${x}z`;
+                x += w;
+            }
+        }
+        return path;
+    }
 
     // ==================== Utilities ====================
 
@@ -278,6 +296,35 @@
         return `/view_video.php?viewkey=${key}`;
     }
 
+    // ==================== Stored entries ====================
+
+    // Entries keep only what can't be worked out again: no links (they come from the
+    // key), no stand-in titles, dates to the second ('2026-12-12T08:50:00Z')
+    const STAND_IN_TITLES = new Set(['Untitled', 'Imported from history']);
+
+    function storedDate(value) {
+        const time = value ? Date.parse(value) : NaN;
+        return new Date(isNaN(time) ? Date.now() : time).toISOString().replace(/\.\d+Z$/, 'Z');
+    }
+
+    function videoEntry(key, title, date) {
+        const entry = { key };
+        if (title && !STAND_IN_TITLES.has(title)) entry.title = title;
+        entry.date = storedDate(date);
+        return entry;
+    }
+
+    function videoTitle(entry) {
+        return entry.title || 'Untitled';
+    }
+
+    function channelEntry(key, name, date) {
+        const entry = { key };
+        if (name && name !== key) entry.name = name;
+        entry.date = storedDate(date);
+        return entry;
+    }
+
     // '/channels/teamskeet/videos?page=2' → '/channels/teamskeet'
     function uploaderKey(href) {
         if (!href) return null;
@@ -313,811 +360,254 @@
     // ==================== Styles ====================
 
     GM_addStyle(`
-        .phc-hidden {
-            display: none !important;
-        }
-
+        .phc-hidden { display: none !important; }
         #phc-control-panel {
-            position: fixed;
-            bottom: 8px;
-            right: 8px;
-            width: 180px;
-            max-height: calc(100vh - 16px);
-            overflow-y: auto;
-            box-sizing: border-box;
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 6px;
-            padding: 7px 8px;
-            z-index: 9999;
-            color: #fff;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 11px;
-            line-height: 1.3;
-            text-align: left;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+            position: fixed; bottom: 8px; right: 8px; width: 180px; max-height: calc(100vh - 16px); overflow-y: auto;
+            box-sizing: border-box; background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 7px 8px;
+            z-index: 9999; color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.3;
+            text-align: left; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
         }
-
-        #phc-control-panel * {
-            box-sizing: border-box;
-            text-align: left;
-        }
-
+        #phc-control-panel * { box-sizing: border-box; text-align: left; }
         #phc-control-panel h3 {
-            margin: 0;
-            padding: 0;
-            font-size: 11px;
-            font-weight: bold;
-            color: #ff9000;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
+            margin: 0; padding: 0; font-size: 11px; font-weight: bold; color: #ff9000; display: flex;
+            justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap;
         }
-
         #phc-control-panel h3 .phc-collapse-btn {
-            background: none;
-            border: none;
-            color: #ff9000;
-            font-size: 10px;
-            font-family: inherit;
-            cursor: pointer;
-            padding: 0;
-            margin: 0;
-            line-height: 1;
+            background: none; border: none; color: #ff9000; font-size: 10px; font-family: inherit; cursor: pointer;
+            padding: 0; margin: 0; line-height: 1;
         }
-
-        #phc-control-panel h3 .phc-collapse-btn:hover {
-            color: #fff;
-        }
-
-        #phc-panel-body {
-            margin-top: 6px;
-        }
-
+        #phc-control-panel h3 .phc-collapse-btn:hover { color: #fff; }
+        #phc-panel-body { margin-top: 6px; }
         .phc-head-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 8px;
-            font-size: 10px;
-            color: #7a7a7a;
-            padding: 0 0 3px 18px;
-            margin: 0 0 3px 0;
-            border-bottom: 1px solid #2a2a2a;
+            display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 10px;
+            color: #7a7a7a; padding: 0 0 3px 18px; margin: 0 0 3px 0; border-bottom: 1px solid #2a2a2a;
         }
-
         .phc-toggle {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin: 0;
-            padding: 2px 0;
-            cursor: pointer;
+            display: flex; align-items: center; gap: 6px; margin: 0; padding: 2px 0; cursor: pointer;
             user-select: none;
         }
-
-        .phc-toggle_master {
-            padding-bottom: 4px;
-            margin-bottom: 3px;
-            border-bottom: 1px solid #2a2a2a;
-        }
-
+        .phc-toggle_master { padding-bottom: 4px; margin-bottom: 3px; border-bottom: 1px solid #2a2a2a; }
         .phc-toggle label {
-            cursor: pointer;
-            font-size: 11px;
-            font-family: inherit;
-            line-height: 1.2;
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            color: #fff;
-            margin: 0;
+            cursor: pointer; font-size: 11px; font-family: inherit; line-height: 1.2; flex: 1; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; color: #fff; margin: 0;
         }
-
-        .phc-toggle_master label {
-            color: #ddd;
-        }
-
+        .phc-toggle_master label { color: #ddd; }
         #phc-control-panel .phc-count {
-            flex: 0 0 auto;
-            min-width: 16px;
-            font-size: 11px;
-            color: #9a9a9a;
-            text-align: right;
+            flex: 0 0 auto; min-width: 16px; font-size: 11px; color: #9a9a9a; text-align: right;
         }
-
-        #phc-control-panel .phc-toggle_master .phc-count {
-            color: #ff9000;
-            font-weight: bold;
-        }
-
+        #phc-control-panel .phc-toggle_master .phc-count { color: #ff9000; font-weight: bold; }
         #phc-control-panel input[type="checkbox"] {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            flex: 0 0 auto;
-            width: 12px;
-            height: 12px;
-            margin: 0;
-            padding: 0;
-            border: 1px solid #555;
-            border-radius: 2px;
-            background: #101010;
-            cursor: pointer;
-            position: relative;
+            appearance: none; -webkit-appearance: none; -moz-appearance: none; flex: 0 0 auto; width: 12px;
+            height: 12px; margin: 0; padding: 0; border: 1px solid #555; border-radius: 2px; background: #101010;
+            cursor: pointer; position: relative;
         }
-
-        #phc-control-panel input[type="checkbox"]:hover {
-            border-color: #ff9000;
-        }
-
-        #phc-control-panel input[type="checkbox"]:checked {
-            background: #ff9000;
-            border-color: #ff9000;
-        }
-
+        #phc-control-panel input[type="checkbox"]:hover { border-color: #ff9000; }
+        #phc-control-panel input[type="checkbox"]:checked { background: #ff9000; border-color: #ff9000; }
         #phc-control-panel input[type="checkbox"]:checked::after {
-            content: '';
-            position: absolute;
-            left: 3px;
-            top: 0px;
-            width: 3px;
-            height: 7px;
-            border: solid #101010;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
+            content: ''; position: absolute; left: 3px; top: 0px; width: 3px; height: 7px; border: solid #101010;
+            border-width: 0 2px 2px 0; transform: rotate(45deg);
         }
-
-        #phc-control-panel input[type="checkbox"]:indeterminate {
-            background: #101010;
-            border-color: #ff9000;
-        }
-
+        #phc-control-panel input[type="checkbox"]:indeterminate { background: #101010; border-color: #ff9000; }
         #phc-control-panel input[type="checkbox"]:indeterminate::after {
-            content: '';
-            position: absolute;
-            left: 2px;
-            top: 2px;
-            width: 6px;
-            height: 6px;
-            border-radius: 1px;
+            content: ''; position: absolute; left: 2px; top: 2px; width: 6px; height: 6px; border-radius: 1px;
             background: #ff9000;
         }
-
-        #phc-duration-block,
-        #phc-words-block,
-        #phc-view-block {
-            margin-top: 3px;
-            padding-top: 3px;
-            border-top: 1px solid #2a2a2a;
+        #phc-duration-block, #phc-words-block, #phc-view-block {
+            margin-top: 3px; padding-top: 3px; border-top: 1px solid #2a2a2a;
         }
-
         #phc-control-panel .phc-minutes {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            font-size: 10px;
-            color: #7a7a7a;
+            flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; font-size: 10px; color: #7a7a7a;
         }
-
         #phc-control-panel .phc-minutes input {
-            width: 30px;
-            height: 16px;
-            margin: 0;
-            padding: 0 2px;
-            border: 1px solid #555;
-            border-radius: 2px;
-            background: #101010;
-            color: #fff;
-            font-family: inherit;
-            font-size: 11px;
-            line-height: 14px;
-            text-align: center;
-            outline: none;
-            box-shadow: none;
+            width: 30px; height: 16px; margin: 0; padding: 0 2px; border: 1px solid #555; border-radius: 2px;
+            background: #101010; color: #fff; font-family: inherit; font-size: 11px; line-height: 14px;
+            text-align: center; outline: none; box-shadow: none;
         }
-
-        #phc-control-panel .phc-minutes input:focus {
-            border-color: #ff9000;
-        }
-
-        .phc-presets {
-            display: flex;
-            gap: 4px;
-            padding: 1px 0 3px 18px;
-        }
-
+        #phc-control-panel .phc-minutes input:focus { border-color: #ff9000; }
+        .phc-presets { display: flex; gap: 4px; padding: 1px 0 3px 18px; }
         #phc-control-panel .phc-preset {
-            flex: 0 0 auto;
-            min-width: 26px;
-            margin: 0;
-            padding: 1px 4px;
-            border: 1px solid #333;
-            border-radius: 3px;
-            background: #252525;
-            color: #bbb;
-            font-family: inherit;
-            font-size: 10px;
-            line-height: 1.3;
-            text-align: center;
-            cursor: pointer;
+            flex: 0 0 auto; min-width: 26px; margin: 0; padding: 1px 4px; border: 1px solid #333; border-radius: 3px;
+            background: #252525; color: #bbb; font-family: inherit; font-size: 10px; line-height: 1.3;
+            text-align: center; cursor: pointer;
         }
-
-        #phc-control-panel .phc-preset:hover {
-            border-color: #ff9000;
-            color: #ff9000;
-        }
+        #phc-control-panel .phc-preset:hover { border-color: #ff9000; color: #ff9000; }
 
         /* Everything hidden on the page, whichever filter hid it */
         .phc-total-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            margin-top: 3px;
-            padding: 4px 0 1px 18px;
-            border-top: 1px solid #2a2a2a;
-            font-size: 11px;
-            color: #ddd;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 3px;
+            padding: 4px 0 1px 18px; border-top: 1px solid #2a2a2a; font-size: 11px; color: #ddd;
         }
-
-        #phc-control-panel .phc-total-row .phc-count {
-            color: #ff9000;
-            font-weight: bold;
-        }
+        #phc-control-panel .phc-total-row .phc-count { color: #ff9000; font-weight: bold; }
 
         /* Title words: tags in a box with the text field after them */
         .phc-words-box {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 3px;
-            max-height: 118px;
-            overflow-y: auto;
-            margin: 2px 0 3px 0;
-            padding: 3px;
-            border: 1px solid #555;
-            border-radius: 3px;
-            background: #101010;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 3px; max-height: 118px; overflow-y: auto;
+            margin: 2px 0 3px 0; padding: 3px; border: 1px solid #555; border-radius: 3px; background: #101010;
             cursor: text;
         }
-
-        .phc-words-box:focus-within {
-            border-color: #ff9000;
-        }
-
+        .phc-words-box:focus-within { border-color: #ff9000; }
         #phc-control-panel .phc-word {
-            display: inline-flex;
-            align-items: center;
-            gap: 1px;
-            max-width: 100%;
-            padding: 1px 1px 1px 5px;
-            border: 1px solid #3a3a3a;
-            border-radius: 3px;
-            background: #252525;
-            color: #ddd;
-            font-size: 10px;
-            line-height: 13px;
-            cursor: default;
+            display: inline-flex; align-items: center; gap: 1px; max-width: 100%; padding: 1px 1px 1px 5px;
+            border: 1px solid #3a3a3a; border-radius: 3px; background: #252525; color: #ddd; font-size: 10px;
+            line-height: 13px; cursor: default;
         }
-
-        #phc-control-panel .phc-word:hover {
-            border-color: #ff9000;
-        }
-
+        #phc-control-panel .phc-word:hover { border-color: #ff9000; }
         #phc-control-panel .phc-word-text {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
-
         #phc-control-panel .phc-word-x {
-            flex: 0 0 auto;
-            width: 12px;
-            height: 12px;
-            margin: 0;
-            padding: 0;
-            border: none;
-            border-radius: 2px;
-            background: none;
-            color: #ff9000;
-            font-family: inherit;
-            font-size: 12px;
-            line-height: 12px;
-            text-align: center;
-            cursor: pointer;
-            visibility: hidden;
+            flex: 0 0 auto; width: 12px; height: 12px; margin: 0; padding: 0; border: none; border-radius: 2px;
+            background: none; color: #ff9000; font-family: inherit; font-size: 12px; line-height: 12px;
+            text-align: center; cursor: pointer; visibility: hidden;
         }
-
-        #phc-control-panel .phc-word:hover .phc-word-x {
-            visibility: visible;
-        }
-
-        #phc-control-panel .phc-word-x:hover {
-            background: #ff9000;
-            color: #101010;
-        }
+        #phc-control-panel .phc-word:hover .phc-word-x { visibility: visible; }
+        #phc-control-panel .phc-word-x:hover { background: #ff9000; color: #101010; }
 
         /* Touch screens have no hover: the remove buttons are always there */
         @media (hover: none) {
-            #phc-control-panel .phc-word-x {
-                visibility: visible;
-            }
+            #phc-control-panel .phc-word-x { visibility: visible; }
         }
-
         #phc-control-panel #phc-words-input {
-            flex: 1 0 70px;
-            min-width: 70px;
-            height: 16px;
-            margin: 0;
-            padding: 0 2px;
-            border: none;
-            background: transparent;
-            color: #fff;
-            font-family: inherit;
-            font-size: 11px;
-            line-height: 16px;
-            outline: none;
-            box-shadow: none;
+            flex: 1 0 70px; min-width: 70px; height: 16px; margin: 0; padding: 0 2px; border: none;
+            background: transparent; color: #fff; font-family: inherit; font-size: 11px; line-height: 16px;
+            outline: none; box-shadow: none;
         }
-
-        #phc-control-panel #phc-words-input::placeholder {
-            color: #666;
-        }
-
-        .phc-word-suggestions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 3px;
-            padding: 0 0 3px 0;
-        }
-
+        #phc-control-panel #phc-words-input::placeholder { color: #666; }
+        .phc-word-suggestions { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 0 3px 0; }
         #phc-control-panel .phc-word-sugg {
-            flex: 0 0 auto;
-            margin: 0;
-            padding: 0 4px;
-            border: 1px dashed #444;
-            border-radius: 3px;
-            background: none;
-            color: #9a9a9a;
-            font-family: inherit;
-            font-size: 10px;
-            line-height: 13px;
-            cursor: pointer;
+            flex: 0 0 auto; margin: 0; padding: 0 4px; border: 1px dashed #444; border-radius: 3px; background: none;
+            color: #9a9a9a; font-family: inherit; font-size: 10px; line-height: 13px; cursor: pointer;
         }
-
-        #phc-control-panel .phc-word-sugg:hover {
-            border-color: #ff9000;
-            color: #ff9000;
-        }
-
-        #phc-control-panel .phc-scale-value {
-            flex: 0 0 auto;
-            font-size: 11px;
-            color: #ff9000;
-            text-align: right;
-        }
-
+        #phc-control-panel .phc-word-sugg:hover { border-color: #ff9000; color: #ff9000; }
+        #phc-control-panel .phc-scale-value { flex: 0 0 auto; font-size: 11px; color: #ff9000; text-align: right; }
         .phc-scale-row {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 0 3px 0;
-            font-size: 9px;
-            color: #7a7a7a;
+            display: flex; align-items: center; gap: 4px; padding: 2px 0 3px 0; font-size: 9px; color: #7a7a7a;
         }
-
         #phc-control-panel .phc-scale-row input[type="range"] {
-            flex: 1;
-            min-width: 0;
-            height: 14px;
-            margin: 0;
-            padding: 0;
-            background: transparent;
-            accent-color: #ff9000;
-            cursor: pointer;
+            flex: 1; min-width: 0; height: 14px; margin: 0; padding: 0; background: transparent;
+            accent-color: #ff9000; cursor: pointer;
         }
 
         /* Bigger thumbnails: the card is zoomed, its text and our button keep their size */
-        html.phc-scaling .phc-card {
-            zoom: var(--phc-scale);
-        }
-
-        html.phc-scaling .phc-card .thumbnail-info-wrapper,
-        html.phc-scaling .phc-card .phc-ignore-btn {
+        html.phc-scaling .phc-card { zoom: var(--phc-scale); }
+        html.phc-scaling .phc-card .thumbnail-info-wrapper, html.phc-scaling .phc-card .phc-ignore-btn {
             zoom: var(--phc-unscale);
         }
-
-        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card,
-        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card .thumbnail-info-wrapper,
-        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card .phc-ignore-btn {
+        html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card, html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card .thumbnail-info-wrapper, html.phc-scaling :is(${NO_SCALE_SELECTOR}) .phc-card .phc-ignore-btn {
             zoom: 1 !important;
         }
-
-        #phc-lists-block {
-            margin-top: 6px;
-            padding-top: 5px;
-            border-top: 1px solid #2a2a2a;
-        }
-
+        #phc-lists-block { margin-top: 6px; padding-top: 5px; border-top: 1px solid #2a2a2a; }
         .phc-btn {
-            background: #ff9000;
-            color: #000;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 10px;
-            width: 100%;
-            font-weight: bold;
+            background: #ff9000; color: #000; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;
+            font-size: 12px; margin-top: 10px; width: 100%; font-weight: bold;
         }
-
-        .phc-btn:hover {
-            background: #e68200;
-        }
-
+        .phc-btn:hover { background: #e68200; }
         .phc-list-link {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 8px;
-            background: none;
-            border: none;
-            width: 100%;
-            text-align: left;
-            color: #7a7a7a;
-            font-size: 10px;
-            font-family: inherit;
-            padding: 2px 0;
-            margin: 0;
-            cursor: pointer;
-            transition: color 0.2s;
+            display: flex; justify-content: space-between; align-items: baseline; gap: 8px; background: none;
+            border: none; width: 100%; text-align: left; color: #7a7a7a; font-size: 10px; font-family: inherit;
+            padding: 2px 0; margin: 0; cursor: pointer; transition: color 0.2s;
         }
-
-        .phc-list-link:hover {
-            color: #ff9000;
-        }
-
-        .phc-list-link span {
-            color: #ff9000;
-        }
-
+        .phc-list-link:hover { color: #ff9000; }
+        .phc-list-link span { color: #ff9000; }
         .phc-ignore-btn {
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 36px;
-            height: 36px;
-            background: rgba(0, 0, 0, 0.5);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.2s, background 0.2s;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
+            position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%; cursor: pointer; opacity: 0;
+            transition: opacity 0.2s, background 0.2s; z-index: 100; display: flex; align-items: center;
+            justify-content: center; box-sizing: border-box;
         }
-
-        .phc-card:hover .phc-ignore-btn {
-            opacity: 1;
+        .phc-card:hover .phc-ignore-btn { opacity: 1; }
+        .phc-ignore-btn:hover { background: rgba(0, 0, 0, 0.8); border-color: rgba(255, 255, 255, 0.6); }
+        .phc-ignore-btn::before, .phc-ignore-btn::after {
+            content: ''; position: absolute; width: 18px; height: 3px; background: #fff;
         }
-
-        .phc-ignore-btn:hover {
-            background: rgba(0, 0, 0, 0.8);
-            border-color: rgba(255, 255, 255, 0.6);
-        }
-
-        .phc-ignore-btn::before,
-        .phc-ignore-btn::after {
-            content: '';
-            position: absolute;
-            width: 18px;
-            height: 3px;
-            background: #fff;
-        }
-
         .phc-ignore-btn::before { transform: rotate(45deg); }
         .phc-ignore-btn::after { transform: rotate(-45deg); }
-
         .phc-block-channel-btn {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            cursor: pointer;
-            margin: 0 0 0 5px;
-            padding: 0;
-            opacity: 0;
-            transition: opacity 0.2s, background 0.2s;
-            vertical-align: middle;
-            position: relative;
-            box-sizing: border-box;
+            display: inline-block; width: 16px; height: 16px; background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; cursor: pointer; margin: 0 0 0 5px;
+            padding: 0; opacity: 0; transition: opacity 0.2s, background 0.2s; vertical-align: middle;
+            position: relative; box-sizing: border-box;
         }
-
-        .phc-card:hover .phc-block-channel-btn {
-            opacity: 1;
-        }
-
-        .phc-block-channel-btn:hover {
-            background: #c00;
-            border-color: rgba(255, 255, 255, 0.6);
-        }
-
-        .phc-block-channel-btn::before,
-        .phc-block-channel-btn::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 8px;
-            height: 1.5px;
-            margin: -0.75px 0 0 -4px;
+        .phc-card:hover .phc-block-channel-btn { opacity: 1; }
+        .phc-block-channel-btn:hover { background: #c00; border-color: rgba(255, 255, 255, 0.6); }
+        .phc-block-channel-btn::before, .phc-block-channel-btn::after {
+            content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 1.5px; margin: -0.75px 0 0 -4px;
             background: #fff;
         }
-
         .phc-block-channel-btn::before { transform: rotate(45deg); }
         .phc-block-channel-btn::after { transform: rotate(-45deg); }
-
         .phc-modal {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            background: rgba(0, 0, 0, 0.8) !important;
-            z-index: 999998 !important;
-            display: none !important;
-            align-items: center !important;
-            justify-content: center !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
-            font-family: Arial, Helvetica, sans-serif;
+            position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important;
+            height: 100% !important; background: rgba(0, 0, 0, 0.8) !important; z-index: 999998 !important;
+            display: none !important; align-items: center !important; justify-content: center !important;
+            visibility: hidden !important; pointer-events: none !important; font-family: Arial, Helvetica, sans-serif;
         }
-
         .phc-modal.active {
-            display: flex !important;
-            visibility: visible !important;
-            pointer-events: auto !important;
+            display: flex !important; visibility: visible !important; pointer-events: auto !important;
         }
-
         .phc-modal-content {
-            background: #1a1a1a !important;
-            border: 2px solid #333 !important;
-            border-radius: 8px !important;
-            padding: 20px !important;
-            width: 600px !important;
-            max-width: calc(100vw - 40px) !important;
-            max-height: 80vh !important;
-            overflow-y: auto !important;
-            box-sizing: border-box !important;
-            color: #fff !important;
-            z-index: 999999 !important;
-            pointer-events: auto !important;
+            background: #1a1a1a !important; border: 2px solid #333 !important; border-radius: 8px !important;
+            padding: 20px !important; width: 600px !important; max-width: calc(100vw - 40px) !important;
+            max-height: 80vh !important; overflow-y: auto !important; box-sizing: border-box !important;
+            color: #fff !important; z-index: 999999 !important; pointer-events: auto !important;
             position: relative !important;
         }
-
-        .phc-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .phc-modal-header h2 {
-            margin: 0;
-            font-size: 18px;
-            color: #ff9000;
-        }
-
+        .phc-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .phc-modal-header h2 { margin: 0; font-size: 18px; color: #ff9000; }
         .phc-modal-close {
-            background: #ff4444;
-            color: #fff;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 18px;
-            line-height: 1;
+            background: #ff4444; color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%;
+            cursor: pointer; font-size: 18px; line-height: 1;
         }
-
-        .phc-modal-close:hover {
-            background: #ff6666;
-        }
-
-        .phc-modal-actions {
-            margin-bottom: 15px;
-            display: flex;
-            gap: 10px;
-        }
-
-        .phc-modal-actions .phc-btn {
-            margin-top: 0;
-            width: auto;
-        }
-
-        .phc-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .phc-modal-close:hover { background: #ff6666; }
+        .phc-modal-actions { margin-bottom: 15px; display: flex; gap: 10px; }
+        .phc-modal-actions .phc-btn { margin-top: 0; width: auto; }
+        .phc-list { list-style: none; padding: 0; margin: 0; }
         .phc-list-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            background: #252525;
-            margin-bottom: 8px;
-            border-radius: 4px;
+            display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #252525;
+            margin-bottom: 8px; border-radius: 4px;
         }
-
-        .phc-list-item-title {
-            flex: 1;
-            font-size: 13px;
-            margin-right: 10px;
-            word-break: break-word;
-        }
-
-        .phc-list-item-title a {
-            color: #ff9000;
-            text-decoration: none;
-        }
-
-        .phc-list-item-title a:hover {
-            text-decoration: underline;
-        }
-
+        .phc-list-item-title { flex: 1; font-size: 13px; margin-right: 10px; word-break: break-word; }
+        .phc-list-item-title a { color: #ff9000; text-decoration: none; }
+        .phc-list-item-title a:hover { text-decoration: underline; }
         .phc-remove-btn {
-            background: #ff4444;
-            color: #fff;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            cursor: pointer;
+            background: #ff4444; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;
             font-size: 11px;
         }
-
-        .phc-remove-btn:hover {
-            background: #ff6666;
-        }
-
-        .phc-empty-list {
-            text-align: center;
-            color: #888;
-            padding: 20px;
-        }
-
-        .phc-list-link.phc-support-link,
-        .phc-list-link.phc-support-link span {
-            color: #ff8fab;
-        }
-
-        .phc-list-link.phc-support-link:hover {
-            color: #ffb3c6;
-        }
-
+        .phc-remove-btn:hover { background: #ff6666; }
+        .phc-empty-list { text-align: center; color: #888; padding: 20px; }
+        .phc-list-link.phc-support-link, .phc-list-link.phc-support-link span { color: #ff8fab; }
+        .phc-list-link.phc-support-link:hover { color: #ffb3c6; }
         #phc-donate {
-            position: fixed;
-            bottom: 8px;
-            left: 8px;
-            width: 250px;
-            box-sizing: border-box;
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 6px;
-            padding: 10px 12px;
-            z-index: 9999;
-            color: #ddd;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 11px;
-            line-height: 1.4;
-            text-align: left;
+            position: fixed; bottom: 8px; left: 8px; width: 250px; box-sizing: border-box; background: #1a1a1a;
+            border: 1px solid #333; border-radius: 6px; padding: 10px 12px; z-index: 9999; color: #ddd;
+            font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.4; text-align: left;
             box-shadow: 0 3px 10px rgba(0,0,0,0.5);
         }
-
-        #phc-donate * {
-            box-sizing: border-box;
-        }
-
-        #phc-donate h4 {
-            margin: 0 18px 4px 0;
-            padding: 0;
-            font-size: 12px;
-            font-weight: bold;
-            color: #ff9000;
-        }
-
-        #phc-donate p {
-            margin: 0 0 8px 0;
-            padding: 0;
-            color: #aaa;
-        }
-
+        #phc-donate * { box-sizing: border-box; }
+        #phc-donate h4 { margin: 0 18px 4px 0; padding: 0; font-size: 12px; font-weight: bold; color: #ff9000; }
+        #phc-donate p { margin: 0 0 8px 0; padding: 0; color: #aaa; }
         .phc-donate-close {
-            position: absolute;
-            top: 6px;
-            right: 8px;
-            background: none;
-            border: none;
-            color: #777;
-            font-size: 16px;
-            font-family: inherit;
-            line-height: 1;
-            cursor: pointer;
-            padding: 0;
+            position: absolute; top: 6px; right: 8px; background: none; border: none; color: #777; font-size: 16px;
+            font-family: inherit; line-height: 1; cursor: pointer; padding: 0;
         }
-
-        .phc-donate-close:hover {
-            color: #fff;
-        }
-
-        .phc-donate-row {
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-        }
-
-        .phc-donate-links {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
+        .phc-donate-close:hover { color: #fff; }
+        .phc-donate-row { display: flex; gap: 10px; align-items: flex-start; }
+        .phc-donate-links { flex: 1; display: flex; flex-direction: column; gap: 5px; }
         #phc-donate a.phc-donate-link {
-            display: block;
-            padding: 4px 7px;
-            background: #252525;
-            border-radius: 4px;
-            color: #ff9000;
-            font-weight: bold;
-            text-decoration: none;
+            display: block; padding: 4px 7px; background: #252525; border-radius: 4px; color: #ff9000;
+            font-weight: bold; text-decoration: none;
         }
-
-        #phc-donate a.phc-donate-link:hover {
-            background: #303030;
-        }
-
-        #phc-donate a.phc-donate-link small {
-            display: block;
-            font-size: 9px;
-            font-weight: normal;
-            color: #888;
-        }
-
-        .phc-donate-qr {
-            flex: 0 0 auto;
-            text-align: center;
-            font-size: 9px;
-            color: #888;
-        }
-
-        .phc-donate-qr svg {
-            display: block;
-            width: 86px;
-            height: 86px;
-            margin-bottom: 2px;
-            border-radius: 3px;
-        }
+        #phc-donate a.phc-donate-link:hover { background: #303030; }
+        #phc-donate a.phc-donate-link small { display: block; font-size: 9px; font-weight: normal; color: #888; }
+        .phc-donate-qr { flex: 0 0 auto; text-align: center; font-size: 9px; color: #888; }
+        .phc-donate-qr svg { display: block; width: 86px; height: 86px; margin-bottom: 2px; border-radius: 3px; }
     `);
 
     // ==================== CRUD operations ====================
 
     function ignoreVideo(key, title) {
         if (!key || ignoredKeys.has(key)) return;
-        ignoredVideos.push({ key, title, url: videoUrl(key), date: new Date().toISOString() });
+        ignoredVideos.push(videoEntry(key, title));
         GM_setValue('ignoredVideos', ignoredVideos);
         rebuildLookups();
         filterVideos();
@@ -1133,7 +623,7 @@
 
     function blockChannel(key, name) {
         if (!key || blockedKeys.has(key)) return;
-        blockedChannels.push({ key, name: name || key, url: key, date: new Date().toISOString() });
+        blockedChannels.push(channelEntry(key, name));
         GM_setValue('blockedChannels', blockedChannels);
         rebuildLookups();
         filterVideos();
@@ -1150,7 +640,7 @@
     // Adds to the in-memory list only; call saveWatched() afterwards
     function addWatched(key, title, date) {
         if (!key || watchedKeys.has(key)) return false;
-        watchedVideos.push({ key, title: title || 'Untitled', url: videoUrl(key), date: date || new Date().toISOString() });
+        watchedVideos.push(videoEntry(key, title, date));
         watchedKeys.add(key);
         return true;
     }
@@ -1218,13 +708,17 @@
         const longLimit = durationLimit(hideLong, 'longMinutes');
         const wordsOn = hideWords && wordMatchers.length > 0;
         const hidden = { ignored: 0, channel: 0, watched: 0, words: 0, short: 0, long: 0 };
+        let unsizedList = false;
 
         document.querySelectorAll(CARD_SELECTOR).forEach(card => {
             const info = readCard(card);
             // Leave alone cards without a video and the video that is playing right now
             if (!info.key || info.key === current) return;
 
-            card.classList.add('phc-card');
+            if (!card.classList.contains('phc-card')) {
+                card.classList.add('phc-card');
+                if (!scaledLists.has(card.parentElement)) unsizedList = true;
+            }
 
             const isIgnored = ignoredKeys.has(info.key);
             const isChannelBlocked = !!info.uploaderKey && blockedKeys.has(info.uploaderKey);
@@ -1250,6 +744,8 @@
         });
 
         updateStats(hidden);
+        // Cards in a list that has no size yet: it may need one
+        if (unsizedList && scaleThumbs) scheduleThumbScale(50, true);
     }
 
     // ==================== Thumbnail scale ====================
@@ -1263,12 +759,20 @@
     // Lists changed by applyThumbScale, with the width and the grid columns they ended
     // up with (see listLayout)
     const scaledLists = new Map();
-    const LIST_PROPS = ['grid-template-columns', 'justify-content', 'margin-left', 'width', 'max-width', 'box-sizing', '--phc-scale', '--phc-unscale'];
+    // Set by applyThumbScale on a list: the layout anew every time, the zoom only
+    // when it changes
+    const LAYOUT_PROPS = ['grid-template-columns', 'justify-content', 'margin-left', 'width', 'max-width', 'box-sizing'];
+    const LIST_PROPS = [...LAYOUT_PROPS, '--phc-scale', '--phc-unscale'];
     // Set by stretchList
     const STRETCH_PROPS = ['margin-left', 'width', 'max-width', 'box-sizing'];
     // Items moved by fitPinnedItems
     const movedItems = new Set();
     const ITEM_PROPS = ['grid-column-start', 'grid-column-end'];
+    // The site's own grid of each list: { probe, column, gap }. Its column size is read
+    // with the cards at their usual size, and switching the zoom redraws every card, so
+    // it is read again only when the list looks different to the browser (probe): another
+    // width, other site styles, other columns
+    const siteGrids = new WeakMap();
 
     // Lists of cards that may be scaled right now
     function scalableLists() {
@@ -1347,6 +851,15 @@
         });
     }
 
+    // Zoom of the cards in a list. Left alone when it is already right: a change
+    // redraws every card of the list
+    function setListScale(list, scale) {
+        const value = String(scale);
+        if (list.style.getPropertyValue('--phc-scale') === value) return;
+        list.style.setProperty('--phc-scale', value);
+        list.style.setProperty('--phc-unscale', String(1 / scale));
+    }
+
     function applyThumbScale() {
         const on = scaleThumbs;
         const root = document.documentElement;
@@ -1355,31 +868,41 @@
         root.style.setProperty('--phc-scale', String(thumbScale));
         root.style.setProperty('--phc-unscale', String(1 / thumbScale));
 
-        scaledLists.forEach((layout, list) => {
-            listResizeObserver.unobserve(list);
-            LIST_PROPS.forEach(prop => list.style.removeProperty(prop));
-        });
-        scaledLists.clear();
         movedItems.forEach(item => ITEM_PROPS.forEach(prop => item.style.removeProperty(prop)));
         movedItems.clear();
-        if (!on) return;
 
-        scalableLists().forEach(list => {
+        // Lists that are no longer scaled get the site's layout back
+        const lists = on ? scalableLists() : new Set();
+        scaledLists.forEach((layout, list) => {
+            if (lists.has(list)) return;
+            listResizeObserver.unobserve(list);
+            LIST_PROPS.forEach(prop => list.style.removeProperty(prop));
+            scaledLists.delete(list);
+        });
+
+        lists.forEach(list => {
+            // Back to the site's layout, but with the cards still zoomed as they are
+            LAYOUT_PROPS.forEach(prop => list.style.removeProperty(prop));
             // The site centres its lists: bigger cards start at the left edge instead
             list.style.setProperty('justify-content', 'flex-start', 'important');
+            scaledLists.set(list, null);
 
-            // The site's column size is read with the cards at their usual size (some
-            // grids size their columns by what is inside) and before the list is stretched
-            list.style.setProperty('--phc-scale', '1');
-            list.style.setProperty('--phc-unscale', '1');
             const style = getComputedStyle(list);
-            const isGrid = /grid/.test(style.display);
-            const column = isGrid ? parseFloat(style.gridTemplateColumns) : 0;
-            const gap = parseFloat(style.columnGap) || 0;
-
             const room = () => list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
             const stretch = !!list.closest(STRETCH_SELECTOR);
-            scaledLists.set(list, null);
+
+            // Some grids size their columns by what is inside: the site's column is
+            // read with the cards at their usual size
+            let site = siteGrids.get(list);
+            if (!site) setListScale(list, 1);
+            const probe = `${room()} ${style.display} ${style.gridTemplateColumns}`;
+            if (site?.probe !== probe) {
+                const isGrid = /grid/.test(style.display);
+                if (isGrid) setListScale(list, 1);
+                site = { probe, column: isGrid ? parseFloat(style.gridTemplateColumns) || 0 : 0, gap: parseFloat(style.columnGap) || 0 };
+                siteGrids.set(list, site);
+            }
+            const { column, gap } = site;
 
             // Grid columns are resized to fit the zoomed cards. Other layouts make
             // room on their own and use the chosen size as it is
@@ -1392,7 +915,10 @@
 
             // A list narrower than one card keeps the site's size
             let fit = fitColumns(room(), column, gap);
-            if (!fit) return;
+            if (!fit) {
+                setListScale(list, 1);
+                return;
+            }
 
             // A list under the player is stretched only when that fits more or bigger
             // cards in a row; otherwise it stays in line with the player
@@ -1406,13 +932,13 @@
                 }
             }
 
-            list.style.setProperty('--phc-scale', String(fit.scale));
-            list.style.setProperty('--phc-unscale', String(1 / fit.scale));
+            setListScale(list, fit.scale);
             list.style.setProperty('grid-template-columns', `repeat(${fit.n}, ${Math.floor(column * fit.scale * 100) / 100}px)`, 'important');
             fitPinnedItems(list, fit.n);
         });
 
         // Remembered once everything is set, to tell the site's later changes from ours
+        appliedScale = thumbScale;
         scaledLists.forEach((layout, list) => {
             scaledLists.set(list, listLayout(list));
             listResizeObserver.observe(list);
@@ -1420,10 +946,41 @@
     }
 
     let scaleTimer = null;
+    let scaleFrame = 0;
+    let scaleCheckOnly = true;
+    // Scale the lists in scaledLists were last sized for
+    let appliedScale = null;
 
-    function scheduleThumbScale(delay = 150) {
+    // True when every list that may be scaled is sized for the current scale and the
+    // browser still lays it out as it was left: nothing to do
+    function thumbScaleIsCurrent() {
+        if (!scaleThumbs || appliedScale !== thumbScale) return false;
+        const lists = scalableLists();
+        if (lists.size !== scaledLists.size) return false;
+        for (const list of lists) {
+            const saved = scaledLists.get(list);
+            if (!saved) return false;
+            const now = listLayout(list);
+            if (Math.abs(now.width - saved.width) > 1 || now.columns !== saved.columns) return false;
+        }
+        return true;
+    }
+
+    // `checkOnly`: the page only got new cards or blocks, so the lists are sized again
+    // only if they look different now. Otherwise they are always measured again
+    function scheduleThumbScale(delay = 150, checkOnly = false) {
+        scaleCheckOnly = scaleCheckOnly && checkOnly;
         clearTimeout(scaleTimer);
-        scaleTimer = setTimeout(applyThumbScale, delay);
+        scaleTimer = setTimeout(() => {
+            const check = scaleCheckOnly;
+            scaleCheckOnly = true;
+            if (!check || !thumbScaleIsCurrent()) applyThumbScale();
+        }, delay);
+    }
+
+    // For the slider: at most once a frame, however fast it moves
+    function applyThumbScaleSoon() {
+        if (!scaleFrame) scaleFrame = requestAnimationFrame(() => { scaleFrame = 0; applyThumbScale(); });
     }
 
     // A list is measured again when it appears later (another tab under the player),
@@ -1482,7 +1039,16 @@
         }
     }
 
+    // The list windows are built the first time they open, not with every page
+    const modalViews = {
+        'phc-ignored-modal':          { build: createIgnoredListModal,     update: updateIgnoredListModal },
+        'phc-blocked-channels-modal': { build: createBlockedChannelsModal, update: updateBlockedChannelsModal },
+        'phc-watched-modal':          { build: createWatchedListModal,     update: updateWatchedListModal },
+    };
+
     function openModal(modalId) {
+        const view = modalViews[modalId];
+        if (view && !document.getElementById(modalId)) view.build();
         const modal = document.getElementById(modalId);
         if (!modal) return;
 
@@ -1493,9 +1059,7 @@
         modal.querySelector('.phc-modal-content')?.style.setProperty('pointer-events', 'auto', 'important');
         modal.classList.add('active');
 
-        if (modalId === 'phc-ignored-modal') updateIgnoredListModal();
-        else if (modalId === 'phc-blocked-channels-modal') updateBlockedChannelsModal();
-        else if (modalId === 'phc-watched-modal') updateWatchedListModal();
+        view?.update();
     }
 
     // Builds an empty list window with a close button and a "Clear list" button
@@ -1589,7 +1153,8 @@
         exportBtn.style.background = '#4CAF50';
         exportBtn.textContent = '📤 Export';
         exportBtn.addEventListener('click', () => {
-            const blob = new Blob([JSON.stringify(watchedVideos, null, 2)], { type: 'application/json' });
+            const data = watchedVideos.map(v => ({ key: v.key, title: v.title || '', url: location.origin + videoUrl(v.key), date: v.date }));
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1656,7 +1221,7 @@
 
     // ==================== Modal content updates ====================
 
-    function renderList(listId, items, render, onRemove) {
+    function renderList(listId, items, render, link, onRemove) {
         const list = document.getElementById(listId);
         if (!list) return null;
 
@@ -1668,7 +1233,7 @@
         list.innerHTML = items.map(item => `
             <li class="phc-list-item">
                 <div class="phc-list-item-title">
-                    <a href="${escapeHtml(item.url)}" target="_blank">${escapeHtml(render(item))}</a>
+                    <a href="${escapeHtml(link(item))}" target="_blank">${escapeHtml(render(item))}</a>
                 </div>
                 <button class="phc-remove-btn" data-key="${escapeHtml(item.key)}">Remove</button>
             </li>
@@ -1690,7 +1255,7 @@
         if (!modal) return;
 
         modal.querySelector('h2').textContent = `📝 Ignored videos (${ignoredVideos.length})`;
-        renderList('phc-ignored-list', ignoredVideos, v => v.title, unignoreVideo);
+        renderList('phc-ignored-list', ignoredVideos, videoTitle, v => videoUrl(v.key), unignoreVideo);
     }
 
     function updateBlockedChannelsModal() {
@@ -1698,7 +1263,7 @@
         if (!modal) return;
 
         modal.querySelector('h2').textContent = `🚫 Blocked channels (${blockedChannels.length})`;
-        renderList('phc-blocked-channels-list', blockedChannels, c => c.name, unblockChannel);
+        renderList('phc-blocked-channels-list', blockedChannels, c => c.name || c.key, c => c.key, unblockChannel);
     }
 
     function updateWatchedListModal() {
@@ -1707,8 +1272,9 @@
 
         modal.querySelector('h2').textContent = `👁️ Watched videos (${watchedVideos.length})`;
 
-        const recent = [...watchedVideos].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 100);
-        const list = renderList('phc-watched-list', recent, v => v.title, unmarkAsWatched);
+        // Stored dates are all in one format, so they sort as text
+        const recent = [...watchedVideos].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 100);
+        const list = renderList('phc-watched-list', recent, videoTitle, v => videoUrl(v.key), unmarkAsWatched);
 
         if (list && watchedVideos.length > 100) {
             list.insertAdjacentHTML('beforeend', `<div class="phc-empty-list">...and ${watchedVideos.length - 100} more</div>`);
@@ -2010,7 +1576,7 @@
         slider.addEventListener('input', () => {
             thumbScale = validScale(slider.value);
             syncScaleUI();
-            applyThumbScale();
+            applyThumbScaleSoon();
         });
         // Saved once the slider is let go, not on every step of a drag
         slider.addEventListener('change', () => GM_setValue('thumbScale', thumbScale));
@@ -2057,7 +1623,7 @@
             <div class="phc-donate-row">
                 <div class="phc-donate-links">${linksHtml}</div>
                 <div class="phc-donate-qr">
-                    <svg viewBox="-2 -2 33 33" shape-rendering="crispEdges"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path d="${DONATE_QR_PATH}" fill="#000"/></svg>
+                    <svg viewBox="-2 -2 33 33" shape-rendering="crispEdges"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path d="${qrPath(DONATE_QR)}" fill="#000"/></svg>
                     Monobank
                 </div>
             </div>
@@ -2144,12 +1710,12 @@
                     if (node.nodeType === 1 && (node.matches(WATCH) || node.querySelector(WATCH))) {
                         scheduleFilter();
                         // New or moved cards may belong to a list that isn't sized yet
-                        if (scaleThumbs) scheduleThumbScale();
+                        if (scaleThumbs) scheduleThumbScale(150, true);
                         return;
                     }
                     // Anything else added to a resized list (an ad block) may be pinned to a column
                     if (node.nodeType === 1 && scaleThumbs && scaledLists.has(mutation.target)) {
-                        scheduleThumbScale();
+                        scheduleThumbScale(150, true);
                         return;
                     }
                 }
@@ -2165,16 +1731,21 @@
 
     // ==================== Data cleanup ====================
 
-    // Drops entries without a key and repeated keys
-    function cleanupList(name, list) {
+    // Format of the stored lists: 2 is the compact one (see videoEntry)
+    const DATA_VERSION = 2;
+
+    // Drops entries without a key and repeated keys. `upgrade` rewrites every entry in
+    // the current format; it runs once, after an update that changed the format
+    function cleanupList(name, list, upgrade) {
         const seen = new Set();
-        const cleaned = list.filter(item => {
+        let cleaned = list.filter(item => {
             if (!item || !item.key || seen.has(item.key)) return false;
             seen.add(item.key);
             return true;
         });
+        if (upgrade) cleaned = cleaned.map(upgrade);
 
-        if (cleaned.length !== list.length) {
+        if (upgrade || cleaned.length !== list.length) {
             GM_setValue(name, cleaned);
             console.log(`[PH Cleaner] Cleanup ${name}: ${list.length} → ${cleaned.length}`);
         }
@@ -2184,15 +1755,15 @@
     // ==================== Initialization ====================
 
     function init() {
-        ignoredVideos = cleanupList('ignoredVideos', ignoredVideos);
-        blockedChannels = cleanupList('blockedChannels', blockedChannels);
-        watchedVideos = cleanupList('watchedVideos', watchedVideos);
+        const upgrade = GM_getValue('dataVersion', 1) < DATA_VERSION;
+        const toVideo = upgrade && (v => videoEntry(v.key, v.title, v.date));
+        ignoredVideos = cleanupList('ignoredVideos', ignoredVideos, toVideo);
+        blockedChannels = cleanupList('blockedChannels', blockedChannels, upgrade && (c => channelEntry(c.key, c.name, c.date)));
+        watchedVideos = cleanupList('watchedVideos', watchedVideos, toVideo);
+        if (upgrade) GM_setValue('dataVersion', DATA_VERSION);
         rebuildLookups();
         markCurrentVideo();
         createControlPanel();
-        createIgnoredListModal();
-        createBlockedChannelsModal();
-        createWatchedListModal();
         filterVideos();
         applyThumbScale();
         installButtonDelegate();
